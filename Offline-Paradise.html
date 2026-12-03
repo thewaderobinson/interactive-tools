@@ -1,0 +1,2382 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1f5f4a">
+  <title>Offline Paradise</title>
+  <style>:root {
+  --green-950: #123b34;
+  --green-900: #174a3e;
+  --green-800: #1f5f4a;
+  --green-700: #2f7758;
+  --green-500: #63a778;
+  --green-100: #dcefe0;
+  --pink-700: #b94d71;
+  --pink-500: #e77f9d;
+  --pink-100: #ffe0e8;
+  --cream: #fff8ed;
+  --paper: #fffdf8;
+  --ink: #21302b;
+  --muted: #6f7f79;
+  --gold: #e5a94a;
+  --orange: #df7655;
+  --shadow: 0 18px 50px rgba(28, 57, 47, .12);
+  --radius-lg: 26px;
+  --radius-md: 18px;
+  --radius-sm: 12px;
+  font-family: ui-rounded, "Avenir Next", "Trebuchet MS", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--cream);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  min-width: 320px;
+  margin: 0;
+  background:
+    radial-gradient(circle at 85% 5%, rgba(231, 127, 157, .18), transparent 26rem),
+    linear-gradient(180deg, #fff8ed 0%, #f7f1e7 100%);
+}
+
+button, input { font: inherit; }
+button { cursor: pointer; }
+
+.hidden { display: none !important; }
+
+.gate-screen {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background:
+    linear-gradient(135deg, rgba(18, 59, 52, .94), rgba(31, 95, 74, .9)),
+    repeating-linear-gradient(90deg, transparent 0 56px, rgba(255,255,255,.05) 57px 58px);
+}
+
+.gate-card {
+  width: min(100%, 560px);
+  padding: 36px 28px 26px;
+  text-align: center;
+  border-radius: 32px;
+  background: rgba(255, 253, 248, .98);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .25);
+}
+
+.brand-mark {
+  width: 66px;
+  height: 66px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 18px;
+  border-radius: 22px;
+  color: #fff8ed;
+  background: linear-gradient(145deg, var(--pink-500), var(--green-700));
+  font-size: 31px;
+  box-shadow: 8px 8px 0 rgba(31, 95, 74, .12);
+}
+
+.brand-mark.small {
+  width: 38px;
+  height: 38px;
+  margin: 0;
+  border-radius: 13px;
+  font-size: 19px;
+  box-shadow: none;
+}
+
+.eyebrow {
+  margin: 0 0 10px;
+  color: var(--pink-700);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .18em;
+}
+
+h1, h2, h3, p { margin-top: 0; }
+h1 { margin-bottom: 10px; color: var(--green-950); font-size: clamp(32px, 9vw, 52px); line-height: .98; }
+h2 { color: var(--green-950); font-size: clamp(25px, 6vw, 36px); line-height: 1.05; }
+h3 { margin-bottom: 7px; color: var(--green-950); }
+.lead { color: var(--muted); line-height: 1.55; }
+
+.profile-choice-grid {
+  display: grid;
+  gap: 12px;
+  margin: 28px 0 22px;
+}
+
+.profile-choice {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 15px;
+  text-align: left;
+  border: 2px solid transparent;
+  border-radius: var(--radius-md);
+  color: var(--ink);
+  background: #f5f1e9;
+  transition: transform .15s ease, border-color .15s ease, background .15s ease;
+}
+
+.profile-choice:hover, .profile-choice:focus-visible { transform: translateY(-2px); border-color: var(--green-500); }
+.profile-choice strong, .profile-choice small { display: block; }
+.profile-choice small { margin-top: 4px; color: var(--muted); font-size: 12px; }
+.profile-driver:hover { background: var(--green-100); }
+.profile-rider:hover { background: var(--pink-100); }
+.profile-guest:hover { background: #fff0cf; }
+
+.profile-avatar {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 15px;
+  color: #fff;
+  font-weight: 900;
+}
+.profile-driver .profile-avatar { background: var(--green-700); }
+.profile-rider .profile-avatar { background: var(--pink-500); }
+.profile-guest .profile-avatar { background: var(--gold); color: var(--green-950); }
+
+.pin-form { margin-top: 16px; text-align: left; }
+.pin-form label { display: block; margin-bottom: 8px; color: var(--green-950); font-size: 13px; font-weight: 800; }
+.pin-row { display: flex; gap: 8px; }
+.pin-row input { min-width: 0; flex: 1; }
+input, select {
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid #d6d9d1;
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  background: #fff;
+  outline: none;
+}
+input:focus, select:focus { border-color: var(--green-500); box-shadow: 0 0 0 3px rgba(99, 167, 120, .16); }
+.form-error { min-height: 18px; margin: 8px 0 0; color: var(--pink-700); font-size: 12px; }
+.offline-note { margin: 20px 0 0; color: var(--muted); font-size: 12px; }
+.status-dot { display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; background: var(--green-500); }
+
+.app-shell { min-height: 100svh; padding-bottom: 86px; }
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px clamp(16px, 5vw, 48px);
+  border-bottom: 1px solid rgba(31, 95, 74, .08);
+  background: rgba(255, 248, 237, .9);
+  backdrop-filter: blur(16px);
+}
+
+.brand-button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  color: var(--green-950);
+  text-align: left;
+  background: transparent;
+}
+.brand-button strong, .brand-button small { display: block; }
+.brand-button strong { font-size: 14px; }
+.brand-button small { margin-top: 2px; color: var(--muted); font-size: 10px; letter-spacing: .05em; }
+.topbar-status { display: flex; align-items: center; gap: 12px; }
+.mode-badge { padding: 7px 10px; border-radius: 999px; color: var(--green-950); background: var(--green-100); font-size: 11px; font-weight: 800; }
+.mode-badge.rider { color: #7e2e4a; background: var(--pink-100); }
+.mode-badge.guest { color: #7b5311; background: #ffe9b3; }
+.text-button { padding: 0; border: 0; color: var(--green-700); font-size: 12px; font-weight: 800; background: transparent; }
+
+main { width: min(1180px, 100%); margin: 0 auto; padding: 30px clamp(16px, 5vw, 48px); }
+.page { display: none; animation: rise .22s ease-out; }
+.active-page { display: block; }
+@keyframes rise { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+.guest-banner { margin: 16px auto 0; width: min(1180px, calc(100% - 32px)); padding: 11px 14px; border: 1px solid #efd287; border-radius: 13px; color: #73500e; background: #fff3cc; font-size: 12px; text-align: center; }
+
+.page-intro { display: flex; align-items: end; justify-content: space-between; gap: 18px; margin-bottom: 24px; }
+.page-intro p { max-width: 630px; margin-bottom: 0; color: var(--muted); line-height: 1.55; }
+.page-intro .eyebrow { margin-bottom: 8px; }
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 11px 16px;
+  border: 0;
+  border-radius: 13px;
+  font-weight: 800;
+  transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
+}
+.button:hover, .button:focus-visible { transform: translateY(-1px); filter: brightness(1.02); }
+.button-primary { color: #fff; background: var(--green-800); box-shadow: 0 7px 18px rgba(31, 95, 74, .2); }
+.button-pink { color: #fff; background: var(--pink-700); box-shadow: 0 7px 18px rgba(185, 77, 113, .18); }
+.button-soft { color: var(--green-900); background: var(--green-100); }
+.button-ghost { color: var(--green-800); background: transparent; border: 1px solid rgba(31, 95, 74, .18); }
+.button:disabled { cursor: not-allowed; opacity: .55; transform: none; }
+
+.dashboard-hero {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(24px, 5vw, 44px);
+  border-radius: var(--radius-lg);
+  color: #fff9ed;
+  background:
+    radial-gradient(circle at 85% 5%, rgba(231, 127, 157, .45), transparent 18rem),
+    linear-gradient(120deg, var(--green-950), var(--green-800));
+  box-shadow: var(--shadow);
+}
+.dashboard-hero::after {
+  content: "";
+  position: absolute;
+  right: -60px;
+  bottom: -115px;
+  width: 340px;
+  height: 220px;
+  border: 30px solid rgba(255,255,255,.08);
+  border-radius: 50%;
+  transform: rotate(-18deg);
+}
+.dashboard-hero h1 { max-width: 630px; margin-bottom: 12px; color: #fff9ed; }
+.dashboard-hero p { max-width: 630px; margin-bottom: 0; color: rgba(255,249,237,.78); line-height: 1.6; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.hero-chip { padding: 8px 11px; border: 1px solid rgba(255,255,255,.17); border-radius: 999px; color: rgba(255,249,237,.9); background: rgba(255,255,255,.08); font-size: 11px; font-weight: 800; }
+
+.route-card { margin-top: 18px; padding: 22px; border: 1px solid rgba(31, 95, 74, .08); border-radius: var(--radius-lg); background: var(--paper); box-shadow: var(--shadow); }
+.route-header { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+.route-header p { margin-bottom: 0; color: var(--muted); font-size: 13px; }
+.route-count { color: var(--green-800); font-size: 13px; font-weight: 900; }
+.route-line { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; position: relative; margin: 28px 4px 4px; }
+.route-line::before { content: ""; position: absolute; top: 18px; left: 5%; right: 5%; height: 5px; border-radius: 999px; background: #e8e2d5; }
+.route-line::after { content: ""; position: absolute; top: 18px; left: 5%; width: var(--route-progress, 15%); height: 5px; border-radius: 999px; background: linear-gradient(90deg, var(--green-700), var(--pink-500)); }
+.route-stop { position: relative; z-index: 1; text-align: center; }
+.route-stop-marker { width: 36px; height: 36px; display: grid; place-items: center; margin: 0 auto 8px; border: 5px solid var(--paper); border-radius: 50%; color: var(--green-950); background: #e8e2d5; box-shadow: 0 0 0 1px #d9d6c9; font-size: 14px; }
+.route-stop.done .route-stop-marker { color: #fff; background: var(--green-700); box-shadow: 0 0 0 1px var(--green-700); }
+.route-stop.current .route-stop-marker { color: #fff; background: var(--pink-500); box-shadow: 0 0 0 3px rgba(231, 127, 157, .2); }
+.route-stop small { display: block; color: var(--muted); font-size: 10px; font-weight: 800; }
+
+.dashboard-grid, .game-grid, .trip-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; margin-top: 18px; }
+.card { padding: 20px; border: 1px solid rgba(31, 95, 74, .08); border-radius: var(--radius-lg); background: var(--paper); box-shadow: 0 10px 32px rgba(28, 57, 47, .07); }
+.span-4 { grid-column: span 4; }
+.span-5 { grid-column: span 5; }
+.span-6 { grid-column: span 6; }
+.span-7 { grid-column: span 7; }
+.span-8 { grid-column: span 8; }
+.span-12 { grid-column: span 12; }
+.card-kicker { margin-bottom: 8px; color: var(--pink-700); font-size: 10px; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; }
+.card p { color: var(--muted); font-size: 13px; line-height: 1.55; }
+.card-action { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; }
+.small-muted { color: var(--muted); font-size: 11px; }
+
+.score-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.score-card { padding: 14px; border-radius: 16px; background: var(--green-100); }
+.score-card.rider { background: var(--pink-100); }
+.score-card.guest { background: #fff0cf; }
+.score-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 13px; }
+.mini-avatar { width: 31px; height: 31px; display: grid; place-items: center; border-radius: 11px; color: #fff; background: var(--green-700); font-size: 12px; font-weight: 900; }
+.rider .mini-avatar { background: var(--pink-500); }
+.score-card strong { font-size: 20px; }
+.score-card small { color: var(--muted); font-size: 11px; }
+.score-stat { color: var(--green-900); font-size: 11px; font-weight: 800; }
+
+.progress-bar { height: 9px; overflow: hidden; margin: 12px 0 8px; border-radius: 999px; background: #e8e2d5; }
+.progress-bar > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--green-700), var(--pink-500)); }
+.progress-label { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 11px; }
+
+.feature-list { display: grid; gap: 9px; margin-top: 14px; }
+.feature-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #eee9de; }
+.feature-row:last-child { border-bottom: 0; }
+.feature-icon { width: 34px; height: 34px; display: grid; flex: 0 0 auto; place-items: center; border-radius: 12px; color: var(--green-900); background: var(--green-100); }
+.feature-row strong, .feature-row small { display: block; }
+.feature-row strong { font-size: 13px; }
+.feature-row small { margin-top: 3px; color: var(--muted); font-size: 11px; }
+
+.game-tile { position: relative; display: flex; min-height: 170px; flex-direction: column; justify-content: space-between; padding: 20px; overflow: hidden; }
+.game-tile::after { content: attr(data-icon); position: absolute; right: 14px; top: 6px; color: rgba(31, 95, 74, .09); font-size: 74px; }
+.game-tile > * { position: relative; z-index: 1; }
+.game-tile h3 { max-width: 80%; }
+.game-tile p { max-width: 85%; margin-bottom: 0; }
+.tag { display: inline-flex; width: fit-content; padding: 5px 8px; border-radius: 999px; color: var(--green-900); background: var(--green-100); font-size: 10px; font-weight: 900; }
+.tag.pink { color: #7e2e4a; background: var(--pink-100); }
+.tag.gold { color: #7b5311; background: #fff0c8; }
+.tag.gray { color: #5f6864; background: #ecece5; }
+
+.category-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0; }
+.category-button { padding: 9px 12px; border: 1px solid rgba(31, 95, 74, .13); border-radius: 999px; color: var(--green-800); background: var(--paper); font-size: 12px; font-weight: 800; }
+.category-button.active { color: #fff; border-color: var(--green-800); background: var(--green-800); }
+
+.trivia-card { max-width: 850px; margin: 0 auto; padding: clamp(20px, 5vw, 36px); border-radius: var(--radius-lg); background: var(--paper); box-shadow: var(--shadow); }
+.question-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 12px; font-weight: 800; }
+.question-text { margin: 25px 0 18px; color: var(--green-950); font-size: clamp(22px, 5vw, 33px); line-height: 1.14; }
+.choice-grid { display: grid; gap: 10px; }
+.choice-button { padding: 15px; border: 2px solid #e8e4d9; border-radius: 15px; color: var(--ink); text-align: left; background: #fff; transition: border-color .15s ease, background .15s ease; }
+.choice-button:hover { border-color: var(--green-500); background: var(--green-100); }
+.choice-button.correct { border-color: var(--green-700); background: var(--green-100); }
+.choice-button.wrong { border-color: var(--pink-700); background: var(--pink-100); }
+.source-card { margin-top: 18px; padding: 14px; border-left: 4px solid var(--gold); border-radius: 0 14px 14px 0; background: #fff7dc; }
+.source-card strong, .source-card small { display: block; }
+.source-card strong { color: #6f4e0b; font-size: 12px; }
+.source-card small { margin-top: 4px; color: #806a3b; line-height: 1.45; }
+.source-card a { color: #6f4e0b; font-weight: 800; }
+.answer-result { margin-top: 16px; padding: 12px 14px; border-radius: 13px; color: var(--green-900); background: var(--green-100); font-size: 13px; font-weight: 800; }
+.answer-result.wrong { color: #7e2e4a; background: var(--pink-100); }
+
+.bingo-board { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; max-width: 650px; margin: 22px auto; }
+.bingo-square { min-height: 86px; padding: 7px; border: 2px solid #e5dfd1; border-radius: 13px; color: var(--green-950); background: #fff; font-size: clamp(10px, 2.5vw, 13px); font-weight: 800; line-height: 1.15; }
+.bingo-square.center { color: #fff; border-color: var(--pink-500); background: var(--pink-500); }
+.bingo-square.claimed { color: #fff; border-color: var(--green-700); background: var(--green-700); }
+.bingo-square.claimed.center { background: var(--pink-700); }
+.bingo-square:disabled { cursor: default; }
+.bingo-scoreboard { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 18px; }
+.bingo-score { padding: 13px; border-radius: 15px; background: var(--green-100); }
+.bingo-score.rider { background: var(--pink-100); }
+.bingo-score strong, .bingo-score small { display: block; }
+.bingo-score strong { margin-top: 4px; font-size: 23px; }
+.bingo-score small { color: var(--muted); font-size: 11px; }
+
+.battleship-board { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; max-width: 500px; margin: 18px auto; }
+.ship-cell { aspect-ratio: 1; padding: 0; border: 1px solid rgba(31, 95, 74, .18); border-radius: 4px; background: #d9f0ed; }
+.ship-cell:hover { background: #a8dcd6; }
+.ship-cell.hit { background: var(--pink-500); }
+.ship-cell.miss { background: #edf0ea; }
+.ship-cell.ship { background: var(--green-700); }
+.ship-cell.sunk { background: var(--pink-700); }
+.battle-status { padding: 12px 14px; border-radius: 13px; color: var(--green-900); background: var(--green-100); font-size: 13px; font-weight: 800; }
+
+.trip-checklist { display: grid; gap: 10px; }
+.check-row { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 13px; background: #f5f1e9; }
+.check-row input { width: 20px; height: 20px; accent-color: var(--green-700); }
+.check-row.done { color: var(--muted); text-decoration: line-through; background: var(--green-100); }
+
+.bottom-nav { position: fixed; z-index: 20; right: 0; bottom: 0; left: 0; display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px max(12px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-bottom)); border-top: 1px solid rgba(31, 95, 74, .1); background: rgba(255, 253, 248, .94); backdrop-filter: blur(16px); }
+.nav-item { display: grid; gap: 3px; place-items: center; padding: 6px; border: 0; border-radius: 13px; color: var(--muted); background: transparent; }
+.nav-item span { font-size: 19px; line-height: 1; }
+.nav-item small { font-size: 10px; font-weight: 800; }
+.nav-item.active { color: var(--green-800); background: var(--green-100); }
+
+.toast { position: fixed; z-index: 30; right: 18px; bottom: 88px; max-width: min(360px, calc(100% - 36px)); padding: 12px 15px; border-radius: 13px; color: #fff; background: var(--green-950); box-shadow: var(--shadow); font-size: 12px; opacity: 0; pointer-events: none; transform: translateY(12px); transition: opacity .2s ease, transform .2s ease; }
+.toast.show { opacity: 1; transform: translateY(0); }
+
+.crew-presence { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-top: 24px; padding: 13px 15px; border: 1px solid rgba(255,255,255,.14); border-radius: 17px; background: rgba(255,255,255,.08); }
+.crew-presence .card-kicker { margin-bottom: 4px; color: rgba(255,249,237,.68); }
+.crew-presence strong { font-size: 12px; }
+.presence-list { display: flex; gap: 15px; }
+.presence-person { display: flex; align-items: center; gap: 7px; }
+.presence-avatar { display: grid; place-items: center; }
+.presence-copy strong, .presence-copy small { display: block; }
+.presence-copy strong { font-size: 11px; }
+.presence-copy small { margin-top: 3px; color: rgba(255,249,237,.7); font-size: 9px; white-space: nowrap; }
+.presence-dot { display: inline-block; width: 7px; height: 7px; margin-right: 4px; border-radius: 50%; background: rgba(255,255,255,.32); }
+.presence-dot.online { background: #9df2a5; box-shadow: 0 0 0 3px rgba(157,242,165,.13); }
+.avatar-bubble { position: relative; width: 40px; height: 35px; display: inline-grid; place-items: center; padding: 0 2px; border-radius: 13px; color: var(--green-950); background: var(--green-100); line-height: 1; }
+.avatar-bubble.rider { background: var(--pink-100); }
+.avatar-bubble.guest { background: #fff0cf; }
+.avatar-sticker-list { display: flex; align-items: center; justify-content: center; gap: 0; white-space: nowrap; }
+.avatar-sticker { display: block; font-size: 13px; }
+.avatar-bubble.large { width: 78px; height: 62px; border-radius: 21px; }
+.avatar-bubble.large .avatar-sticker { font-size: 22px; }
+.avatar-bubble.mini-avatar { width: 42px; height: 31px; border-radius: 11px; }
+.avatar-bubble.mini-avatar .avatar-sticker { font-size: 11px; }
+.customization-heading { display: flex; align-items: center; gap: 15px; margin-bottom: 17px; }
+.customization-heading h3 { margin-bottom: 4px; }
+.customization-heading p { margin-bottom: 0; }
+.sticker-stats { display: flex; justify-content: space-between; gap: 10px; margin: 0 0 13px; color: var(--muted); font-size: 11px; font-weight: 800; }
+.sticker-group { margin-top: 14px; }
+.sticker-group > small { display: block; margin-bottom: 7px; color: var(--muted); font-size: 11px; font-weight: 800; }
+.sticker-options { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
+.sticker-option { min-width: 0; min-height: 57px; padding: 7px 3px; border: 1px solid #e7e2d6; border-radius: 12px; color: var(--ink); background: #fff; text-align: center; }
+.sticker-option span, .sticker-option small { display: block; }
+.sticker-option span { min-height: 26px; font-size: 23px; line-height: 1.05; }
+.sticker-option small { margin-top: 4px; color: var(--muted); font-size: 9px; }
+.sticker-option.selected { border-color: var(--pink-500); background: var(--pink-100); box-shadow: 0 0 0 2px rgba(231,127,157,.16); }
+.sticker-option.buyable { border-color: var(--gold); background: #fff9e9; }
+.sticker-option.locked { filter: grayscale(1); opacity: .72; }
+
+.arcade-card { max-width: 850px; margin: 0 auto; }
+.arcade-grid { display: grid; gap: 4px; max-width: 430px; margin: 22px auto; padding: 7px; border-radius: 18px; background: var(--green-950); }
+.snake-grid { grid-template-columns: repeat(10, 1fr); }
+.arcade-cell { aspect-ratio: 1; display: grid; place-items: center; border-radius: 6px; color: #fff; background: rgba(255,255,255,.08); font-size: 15px; }
+.arcade-cell.snake-head { background: var(--pink-500); }
+.arcade-cell.snake-body { background: var(--green-500); }
+.arcade-cell.snake-food { color: var(--gold); background: #fff0c8; }
+.d-pad { display: grid; justify-items: center; gap: 5px; margin: 14px auto 4px; }
+.d-pad > div { display: flex; gap: 5px; }
+.d-pad .button { min-width: 46px; min-height: 42px; padding: 8px; }
+.merge-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; max-width: 430px; margin: 22px auto; padding: 8px; border-radius: 17px; background: #b5a899; }
+.merge-cell { aspect-ratio: 1; display: grid; place-items: center; border-radius: 10px; color: var(--green-950); background: #d8cfc2; font-size: clamp(18px, 6vw, 30px); font-weight: 900; }
+.merge-cell.tile-2 { background: #eee4d7; }
+.merge-cell.tile-4 { background: #f5dfb5; }
+.merge-cell.tile-8 { color: #fff; background: #e6a25c; }
+.merge-cell.tile-16 { color: #fff; background: #db7657; }
+.merge-cell.tile-32 { color: #fff; background: #c85869; }
+.merge-cell.tile-64 { color: #fff; background: #a44770; }
+.merge-cell.tile-128, .merge-cell.tile-256, .merge-cell.tile-512, .merge-cell.tile-1024, .merge-cell.tile-2048 { color: #fff; background: var(--green-800); }
+.memory-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 530px; margin: 22px auto; }
+.memory-card { aspect-ratio: 1; border: 2px solid #e7e1d5; border-radius: 15px; color: var(--green-800); background: var(--green-100); font-size: clamp(23px, 8vw, 38px); font-weight: 900; }
+.memory-card.revealed { border-color: var(--pink-500); background: var(--pink-100); }
+.mine-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; max-width: 500px; margin: 22px auto; padding: 6px; border-radius: 15px; background: var(--green-950); }
+.mine-cell { aspect-ratio: 1; padding: 0; border: 1px solid rgba(255,255,255,.15); border-radius: 5px; color: var(--green-950); background: #d9f0ed; font-weight: 900; }
+.mine-cell.revealed { background: #eef0e8; }
+.mine-cell.mine { background: var(--pink-100); }
+.mine-cell.number-1 { color: #2f7758; }
+.mine-cell.number-2 { color: #b94d71; }
+.mine-cell.number-3, .mine-cell.number-4 { color: #8b4d2f; }
+.word-history { display: flex; flex-wrap: wrap; gap: 7px; min-height: 31px; margin: 20px 0; }
+.arcade-form { display: flex; gap: 8px; align-items: center; }
+.arcade-form input { min-width: 0; flex: 1; }
+.scramble-word { margin: 25px 0; color: var(--green-950); font-size: clamp(29px, 9vw, 52px); font-weight: 900; letter-spacing: .14em; text-align: center; }
+.success-text { color: var(--green-700); }
+.fleet-layout { display: grid; grid-template-columns: 180px minmax(0, 1fr); align-items: start; gap: 18px; margin-top: 18px; }
+.fleet-list { display: grid; gap: 7px; }
+.fleet-choice { display: grid; grid-template-columns: 20px 1fr; gap: 2px 7px; padding: 9px; border: 1px solid #e7e1d5; border-radius: 12px; color: var(--ink); background: #fff; text-align: left; }
+.fleet-choice span { grid-row: span 2; color: var(--green-700); font-weight: 900; }
+.fleet-choice strong { font-size: 12px; }
+.fleet-choice small { color: var(--muted); font-size: 10px; }
+.fleet-choice.selected { border-color: var(--pink-500); background: var(--pink-100); }
+.fleet-choice.placed span { color: var(--green-700); }
+.placement-board { margin-top: 0; }
+.placement-cell.ship { background: var(--green-700); }
+.placement-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+.online-battle-grids { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 18px; }
+.online-battle-grids .battleship-board { margin: 0; }
+.own-board .ship-cell { display: grid; place-items: center; }
+
+@media (max-width: 760px) {
+  .topbar { align-items: flex-start; }
+  .topbar-status { align-items: flex-end; flex-direction: column; gap: 5px; }
+  .page-intro { display: block; }
+  .page-intro .button { margin-top: 14px; }
+  .dashboard-grid, .game-grid, .trip-grid { gap: 12px; }
+  .span-4, .span-5, .span-6, .span-7, .span-8 { grid-column: span 12; }
+  .crew-presence { align-items: flex-start; flex-direction: column; }
+  .presence-list { width: 100%; justify-content: space-between; }
+  .fleet-layout, .online-battle-grids { grid-template-columns: 1fr; }
+  .fleet-list { grid-template-columns: repeat(2, 1fr); }
+  .arcade-form { align-items: stretch; flex-direction: column; }
+  .arcade-form .button { width: 100%; }
+  .route-line { gap: 1px; }
+  .route-stop small { font-size: 8px; }
+  .bingo-square { min-height: 66px; }
+}
+
+@media (max-width: 430px) {
+  main { padding-top: 22px; }
+  .topbar { padding-right: 12px; padding-left: 12px; }
+  .brand-button strong { font-size: 12px; }
+  .brand-button small { font-size: 9px; }
+  .text-button { font-size: 10px; }
+  .mode-badge { font-size: 10px; }
+  .card { padding: 17px; }
+  .bingo-board { gap: 4px; }
+  .bingo-square { min-height: 57px; padding: 3px; border-radius: 9px; font-size: 9px; }
+}
+</style>
+</head>
+<body>
+  <div id="profile-gate" class="gate-screen">
+    <div class="gate-card">
+      <div class="brand-mark" aria-hidden="true">✦</div>
+      <p class="eyebrow">OFFLINE ADVENTURE HUB</p>
+      <h1>Offline Paradise</h1>
+      <p class="lead">A little road-trip world for the spaces between cell towers.</p>
+
+      <div class="profile-choice-grid">
+        <button class="profile-choice profile-driver" data-profile-choice="driver">
+          <span class="profile-avatar">D</span>
+          <span>
+            <strong>Driver</strong>
+            <small>Green route crew</small>
+          </span>
+        </button>
+        <button class="profile-choice profile-rider" data-profile-choice="rider">
+          <span class="profile-avatar">R</span>
+          <span>
+            <strong>Rider</strong>
+            <small>Pink route crew</small>
+          </span>
+        </button>
+        <button class="profile-choice profile-guest" data-profile-choice="guest">
+          <span class="profile-avatar">G</span>
+          <span>
+            <strong>Guest</strong>
+            <small>Play now · nothing saves</small>
+          </span>
+        </button>
+      </div>
+
+      <form id="pin-form" class="pin-form hidden">
+        <label for="pin-input">Enter your route PIN</label>
+        <div class="pin-row">
+          <input id="pin-input" type="password" autocomplete="off" placeholder="Passphrase">
+          <button class="button button-primary" type="submit">Enter</button>
+        </div>
+        <p id="pin-error" class="form-error" role="alert"></p>
+      </form>
+
+      <p class="offline-note"><span class="status-dot"></span> No internet required</p>
+    </div>
+  </div>
+
+  <div id="app" class="app-shell hidden">
+    <header class="topbar">
+      <button class="brand-button" data-page="dashboard" aria-label="Go to dashboard">
+        <span class="brand-mark small" aria-hidden="true">✦</span>
+        <span>
+          <strong>Offline Paradise</strong>
+          <small>the long way around</small>
+        </span>
+      </button>
+      <div class="topbar-status">
+        <span id="mode-badge" class="mode-badge"></span>
+        <button id="switch-profile" class="text-button">Switch profile</button>
+      </div>
+    </header>
+
+    <div id="guest-banner" class="guest-banner hidden">
+      Guest mode is temporary. Your games are free to play, but nothing will be saved.
+    </div>
+
+    <main>
+      <section id="page-dashboard" class="page active-page"></section>
+      <section id="page-knowledge" class="page"></section>
+      <section id="page-games" class="page"></section>
+      <section id="page-trip" class="page"></section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button class="nav-item active" data-page="dashboard"><span>⌂</span><small>Dash</small></button>
+      <button class="nav-item" data-page="knowledge"><span>✦</span><small>Learn</small></button>
+      <button class="nav-item" data-page="games"><span>◈</span><small>Play</small></button>
+      <button class="nav-item" data-page="trip"><span>⌁</span><small>Trip</small></button>
+    </nav>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>/*
+ * Offline Paradise content pack.
+ *
+ * Rule: every factual question must include a complete source object.
+ * Fictional prompts and game instructions do not need citations.
+ */
+window.OFFLINE_PARADISE_CONTENT = {
+  routeStops: [
+    { name: "Home", icon: "⌂" },
+    { name: "Open Road", icon: "➜" },
+    { name: "Desert", icon: "✦" },
+    { name: "Zion", icon: "⌁" },
+    { name: "Campfire", icon: "♨" },
+    { name: "Home", icon: "★" }
+  ],
+
+  bingoPrompts: [
+    "See a deer",
+    "Spot a funny bumper sticker",
+    "Find a red rock",
+    "Stop at a scenic overlook",
+    "See a license plate from a new state",
+    "Find a roadside statue",
+    "Hear a great road-trip song",
+    "Spot a bird of prey",
+    "Take a snack break",
+    "See a train",
+    "Find a cool-shaped cloud",
+    "Pass a motorcycle convoy",
+    "See a historic sign",
+    "Spot a vintage car",
+    "Find a cowboy hat",
+    "See a river or creek",
+    "Stop somewhere neither of you planned",
+    "Find a wild-looking tree",
+    "Spot a tiny town",
+    "See a sunrise or sunset",
+    "Find a dog in a truck",
+    "Hear someone say ‘beautiful’",
+    "See a mountain through the windshield",
+    "Find the best gas-station snack",
+    "Make a new inside joke"
+  ],
+
+  memorySymbols: ["🦌", "🏕️", "🌵", "🧭", "⛰️", "🚗", "🎬", "⭐"],
+
+  trailWords: [
+    "adventure", "aspen", "backpack", "canyon", "campfire", "desert", "eclipse", "forest",
+    "geology", "horizon", "juniper", "kayak", "lantern", "mesa", "nature", "oasis",
+    "planet", "river", "roadtrip", "sunset", "trail", "utah", "wildlife", "zion"
+  ],
+
+  scrambleWords: [
+    "roadtrip", "campfire", "canyon", "sunset", "wildlife", "stargazing", "backpack",
+    "scenic", "highway", "desert", "souvenir", "waterfall", "trailhead", "movie",
+    "mythology", "telescope", "redrock", "snacks", "adventure", "lookout"
+  ],
+
+  triviaCategories: [
+    { id: "all", label: "All knowledge" },
+    { id: "zion", label: "Zion" },
+    { id: "science", label: "Science" },
+    { id: "nature", label: "Nature" },
+    { id: "mythology", label: "Mythology" },
+    { id: "film", label: "Film" }
+  ],
+
+  questions: [
+    {
+      id: "zion-river-carving",
+      category: "zion",
+      question: "What is the Virgin River still doing in Zion National Park?",
+      choices: ["Building volcanic islands", "Excavating and carving the canyon", "Freezing the canyon walls", "Growing coral reefs"],
+      answer: 1,
+      explanation: "The Virgin River continues to erode and shape Zion's canyon system.",
+      source: {
+        title: "Geology - Zion National Park",
+        publisher: "National Park Service",
+        url: "https://www.nps.gov/zion/learn/nature/geology.htm"
+      }
+    },
+    {
+      id: "zion-kayenta",
+      category: "zion",
+      question: "At the Temple of Sinawava, the Virgin River has reached which softer formation beneath the Navajo Sandstone?",
+      choices: ["Kayenta Formation", "Morrison Formation", "Burgess Shale", "Dakota Formation"],
+      answer: 0,
+      explanation: "The National Park Service explains that the river has reached the softer Kayenta Formation below the Navajo Sandstone.",
+      source: {
+        title: "Geology - Zion National Park",
+        publisher: "National Park Service",
+        url: "https://www.nps.gov/zion/learn/nature/geology.htm"
+      }
+    },
+    {
+      id: "zion-slot-canyon",
+      category: "zion",
+      question: "What combination is described by the National Park Service as creating a slot canyon upstream from the Temple of Sinawava?",
+      choices: ["Wind cutting through granite", "The Virgin River cutting through Navajo Sandstone", "Ice splitting basalt", "Roots breaking apart limestone"],
+      answer: 1,
+      explanation: "The Virgin River cuts through Navajo Sandstone upstream from the Temple of Sinawava, creating a slot canyon.",
+      source: {
+        title: "Geology - Zion National Park",
+        publisher: "National Park Service",
+        url: "https://www.nps.gov/zion/learn/nature/geology.htm"
+      }
+    },
+    {
+      id: "solar-planets",
+      category: "science",
+      question: "How many planets are in our solar system?",
+      choices: ["Seven", "Eight", "Nine", "Twelve"],
+      answer: 1,
+      explanation: "NASA's current solar-system overview identifies eight planets.",
+      source: {
+        title: "Solar System: Facts",
+        publisher: "NASA Science",
+        url: "https://science.nasa.gov/solar-system/solar-system-facts/"
+      }
+    },
+    {
+      id: "solar-arm",
+      category: "science",
+      question: "Which part of the Milky Way contains our solar system?",
+      choices: ["The Orion Arm, also called the Orion Spur", "The Perseus Core", "The Andromeda Arm", "The Sagittarius Ring"],
+      answer: 0,
+      explanation: "NASA describes our solar system as being in a small partial arm called the Orion Arm or Orion Spur.",
+      source: {
+        title: "Solar System: Facts",
+        publisher: "NASA Science",
+        url: "https://science.nasa.gov/solar-system/solar-system-facts/"
+      }
+    },
+    {
+      id: "earth-water",
+      category: "nature",
+      question: "Which planet is currently known to have liquid water on its surface?",
+      choices: ["Earth", "Mars", "Venus", "Jupiter"],
+      answer: 0,
+      explanation: "NASA describes Earth as the only planet in our solar system known to have liquid water on its surface.",
+      source: {
+        title: "Facts About Earth",
+        publisher: "NASA Science",
+        url: "https://science.nasa.gov/earth/facts/"
+      }
+    },
+    {
+      id: "athena-symbols",
+      category: "mythology",
+      question: "Which pair of symbols was sacred to Athena in ancient Greek religious practice?",
+      choices: ["The owl and olive tree", "The raven and oak tree", "The dolphin and cedar tree", "The fox and willow tree"],
+      answer: 0,
+      explanation: "The Metropolitan Museum of Art identifies the owl and olive tree as sacred to Athena.",
+      source: {
+        title: "Greek Gods and Religious Practices",
+        publisher: "The Metropolitan Museum of Art",
+        url: "https://www.metmuseum.org/essays/greek-gods-and-religious-practices"
+      }
+    },
+    {
+      id: "apollo-domain",
+      category: "mythology",
+      question: "In the Greek religious tradition described by the Met, Apollo was associated with music and what else?",
+      choices: ["Prophecy", "Metalworking", "The sea", "Harvests"],
+      answer: 0,
+      explanation: "The Met describes Apollo as a god of music and prophecy.",
+      source: {
+        title: "Greek Gods and Religious Practices",
+        publisher: "The Metropolitan Museum of Art",
+        url: "https://www.metmuseum.org/essays/greek-gods-and-religious-practices"
+      }
+    },
+    {
+      id: "first-best-picture",
+      category: "film",
+      question: "Which film was the first Oscar winner for Best Picture?",
+      choices: ["Wings", "Sunset Boulevard", "Citizen Kane", "The Jazz Singer"],
+      answer: 0,
+      explanation: "The Academy's official record for the first ceremony lists Wings as the first Oscar winner for Best Picture.",
+      source: {
+        title: "The 1st Academy Awards | 1929",
+        publisher: "Academy of Motion Picture Arts and Sciences",
+        url: "https://www.oscars.org/oscars/ceremonies/1929"
+      }
+    },
+    {
+      id: "first-oscars-year",
+      category: "film",
+      question: "What year was the first Academy Awards ceremony held?",
+      choices: ["1929", "1935", "1941", "1950"],
+      answer: 0,
+      explanation: "The Academy identifies the first ceremony as the 1929 Academy Awards.",
+      source: {
+        title: "The 1st Academy Awards | 1929",
+        publisher: "Academy of Motion Picture Arts and Sciences",
+        url: "https://www.oscars.org/oscars/ceremonies/1929"
+      }
+    }
+  ],
+
+  conversationPrompts: [
+    "What movie would you want to watch for the first time again?",
+    "Which road-trip stop would you keep secret from everyone else?",
+    "What animal would make the funniest campground roommate?",
+    "What mythological creature would be the worst hiking companion?",
+    "What is the most suspicious gas-station snack?",
+    "If this trip had a film title, what would it be?"
+  ]
+};
+</script>
+  <script>(() => {
+  "use strict";
+
+  const CONTENT = window.OFFLINE_PARADISE_CONTENT;
+  const DEMO_KEY = "offline-paradise-demo-state-v1";
+  const PROFILE_CONFIG = {
+    driver: { name: "Driver", initial: "D", theme: "driver", pin: "driver-demo" },
+    rider: { name: "Rider", initial: "R", theme: "rider", pin: "rider-demo" },
+    guest: { name: "Guest", initial: "G", theme: "guest", pin: "" }
+  };
+
+  const STICKER_GROUPS = [
+    { id: "starter", label: "Starter" },
+    { id: "cute", label: "Cute" },
+    { id: "cool", label: "Cool & tough" },
+    { id: "animals", label: "Animals" },
+    { id: "roadtrip", label: "Roadtrip & nature" }
+  ];
+  const AVATAR_STICKERS = [
+    { value: "🙂", category: "starter", points: 0 },
+    { value: "🌸", category: "cute", points: 25 },
+    { value: "💖", category: "cute", points: 25 },
+    { value: "🎀", category: "cute", points: 40 },
+    { value: "🧁", category: "cute", points: 50 },
+    { value: "👑", category: "cute", points: 75 },
+    { value: "😎", category: "cool", points: 50 },
+    { value: "🔫", category: "cool", points: 75 },
+    { value: "🔥", category: "cool", points: 100 },
+    { value: "💪", category: "cool", points: 125 },
+    { value: "🤘", category: "cool", points: 150 },
+    { value: "🦢", category: "animals", points: 25 },
+    { value: "🦊", category: "animals", points: 25 },
+    { value: "🐱", category: "animals", points: 40 },
+    { value: "🐶", category: "animals", points: 60 },
+    { value: "🐻", category: "animals", points: 90 },
+    { value: "🦈", category: "animals", points: 125 },
+    { value: "🐺", category: "animals", points: 150 },
+    { value: "🚗", category: "roadtrip", points: 50 },
+    { value: "🗺️", category: "roadtrip", points: 75 },
+    { value: "🛣️", category: "roadtrip", points: 100 },
+    { value: "🏕️", category: "roadtrip", points: 125 },
+    { value: "⛰️", category: "roadtrip", points: 150 },
+    { value: "🌵", category: "roadtrip", points: 175 },
+    { value: "🌅", category: "roadtrip", points: 200 }
+  ];
+  const ARCADE_TYPES = ["snake", "merge2048", "memory", "minesweeper", "trail-word", "word-scramble"];
+
+  const session = {
+    profile: null,
+    token: null,
+    guest: false,
+    mode: "demo",
+    state: null,
+    guestStats: makePlayerStats(),
+    page: "dashboard",
+    selectedProfile: null,
+    game: null,
+    triviaSummary: null,
+    conversationPrompt: null,
+    presence: { driver: false, rider: false },
+    presenceTimer: null,
+    syncTimer: null,
+    saveInFlight: false,
+    placement: null,
+    gameTimer: null,
+    touchStart: null
+  };
+
+  const $ = (selector) => document.querySelector(selector);
+  const $$ = (selector) => Array.from(document.querySelectorAll(selector));
+
+  function makePlayerStats() {
+    return {
+      roadPoints: 0,
+      knowledgeRounds: 0,
+      knowledgeCorrect: 0,
+      bingoWins: 0,
+      battleshipWins: 0,
+      gamesPlayed: 0,
+      bingo: null,
+      customization: { ownedStickers: ["🙂"], equippedStickers: ["🙂"] },
+      arcade: {
+        snake: 0,
+        merge2048: 0,
+        memory: 0,
+        minesweeper: 0,
+        trailWord: 0,
+        wordScramble: 0
+      }
+    };
+  }
+
+  function makeInitialState() {
+    return {
+      version: 2,
+      shared: {
+        knowledgeXP: 0,
+        teamRounds: 0,
+        teamCorrect: 0,
+        photoChecks: {},
+        stateChecks: {},
+        sharedStories: [],
+        battleship: null
+      },
+      players: {
+        driver: makePlayerStats(),
+        rider: makePlayerStats()
+      }
+    };
+  }
+
+  function normalizeState(value) {
+    const base = makeInitialState();
+    if (!value || typeof value !== "object") return base;
+    const merged = {
+      ...base,
+      ...value,
+      shared: { ...base.shared, ...(value.shared || {}) },
+      players: { ...base.players, ...(value.players || {}) }
+    };
+    merged.version = 2;
+    for (const id of ["driver", "rider"]) {
+      merged.players[id] = { ...makePlayerStats(), ...(merged.players[id] || {}) };
+      const defaults = makePlayerStats();
+      merged.players[id].customization = normalizeCustomization(merged.players[id].customization, defaults.customization);
+      merged.players[id].arcade = { ...defaults.arcade, ...(merged.players[id].arcade || {}) };
+    }
+    return merged;
+  }
+
+  function normalizeCustomization(value, fallback) {
+    const valid = new Set(AVATAR_STICKERS.map((item) => item.value));
+    const rawOwned = Array.isArray(value?.ownedStickers) ? value.ownedStickers : fallback.ownedStickers;
+    const ownedStickers = [...new Set(rawOwned)].filter((sticker) => valid.has(sticker));
+    if (!ownedStickers.includes("🙂")) ownedStickers.unshift("🙂");
+    const rawEquipped = Array.isArray(value?.equippedStickers) ? value.equippedStickers : fallback.equippedStickers;
+    const equippedStickers = [...new Set(rawEquipped)]
+      .filter((sticker) => ownedStickers.includes(sticker))
+      .slice(0, 3);
+    if (!equippedStickers.length) equippedStickers.push("🙂");
+    return { ownedStickers, equippedStickers };
+  }
+
+  function clone(value) {
+    return JSON.parse(JSON.stringify(value));
+  }
+
+  function escapeHtml(value) {
+    return String(value)
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#039;");
+  }
+
+  function shuffle(items) {
+    const copy = [...items];
+    for (let i = copy.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function isDemoEnvironment() {
+    return location.protocol === "file:" || ["localhost", "127.0.0.1", ""].includes(location.hostname);
+  }
+
+  function readDemoState() {
+    try {
+      return normalizeState(JSON.parse(localStorage.getItem(DEMO_KEY) || "null"));
+    } catch (error) {
+      return makeInitialState();
+    }
+  }
+
+  function writeDemoState() {
+    if (session.guest) return;
+    localStorage.setItem(DEMO_KEY, JSON.stringify(session.state));
+  }
+
+  function authHeaders(json = false) {
+    const headers = {};
+    if (json) headers["Content-Type"] = "application/json";
+    if (session.profile && session.token) {
+      headers["X-Profile"] = session.profile;
+      headers["X-Session"] = session.token;
+    }
+    return headers;
+  }
+
+  async function remoteLogin(profile, pin) {
+    const response = await fetch("/api/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ profile, pin })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.ok) {
+      const error = new Error(data.error || "Could not sign in");
+      error.auth = response.status === 401 || data.error === "Invalid route PIN";
+      throw error;
+    }
+    return data;
+  }
+
+  async function saveState() {
+    if (session.guest || !session.state) return;
+    if (session.mode === "demo") {
+      writeDemoState();
+      return;
+    }
+    session.saveInFlight = true;
+    try {
+      const response = await fetch("/api/state", {
+        method: "PUT",
+        headers: authHeaders(true),
+        body: JSON.stringify(session.state)
+      });
+      if (!response.ok) showToast("The XIAO could not save that change yet.");
+    } catch (error) {
+      showToast("The XIAO could not save that change yet.");
+    } finally {
+      session.saveInFlight = false;
+    }
+  }
+
+  function stopBackgroundSync() {
+    if (session.syncTimer) window.clearInterval(session.syncTimer);
+    session.syncTimer = null;
+  }
+
+  function startBackgroundSync() {
+    stopBackgroundSync();
+    session.presence = {
+      driver: session.profile === "driver",
+      rider: session.profile === "rider"
+    };
+    if (session.mode !== "xiao") {
+      renderAll();
+      return;
+    }
+    void syncRemoteSession();
+    session.syncTimer = window.setInterval(() => { void syncRemoteSession(); }, 3500);
+  }
+
+  function updatePresence(value) {
+    const next = { driver: Boolean(value?.driver), rider: Boolean(value?.rider) };
+    if (next.driver === session.presence.driver && next.rider === session.presence.rider) return false;
+    session.presence = next;
+    return true;
+  }
+
+  async function syncRemoteSession() {
+    if (session.mode !== "xiao" || !session.profile || session.saveInFlight) return;
+    try {
+      const presenceResponse = await fetch("/api/presence", {
+        method: session.guest ? "GET" : "POST",
+        headers: authHeaders()
+      });
+      const presence = await presenceResponse.json().catch(() => ({}));
+      let changed = updatePresence(presence);
+
+      if (!session.guest) {
+        const stateResponse = await fetch("/api/state", { headers: authHeaders() });
+        if (stateResponse.ok) {
+          const remoteState = normalizeState(await stateResponse.json());
+          const previous = JSON.stringify(session.state);
+          session.state = remoteState;
+          changed = changed || previous !== JSON.stringify(remoteState);
+        }
+      }
+      if (changed) renderAll();
+    } catch (error) {
+      // The portal remains usable during a brief local Wi-Fi hiccup.
+    }
+  }
+
+  async function enterProfile(profile, pin) {
+    const config = PROFILE_CONFIG[profile];
+    const pinValue = String(pin || "").trim().toLowerCase();
+
+    if (profile !== "guest" && pinValue !== config.pin) {
+      $("#pin-error").textContent = "That route PIN did not match.";
+      return;
+    }
+
+    let data = null;
+    let mode = "demo";
+    if (!isDemoEnvironment()) {
+      try {
+        data = await remoteLogin(profile, pinValue);
+        mode = "xiao";
+      } catch (error) {
+        if (error.auth) {
+          $("#pin-error").textContent = "That route PIN did not match.";
+          return;
+        }
+        // If the page was copied somewhere without the firmware API, keep the
+        // browser preview usable rather than trapping the user at the gate.
+      }
+    }
+
+    const persistent = data ? normalizeState(data.state) : readDemoState();
+    session.profile = profile;
+    session.token = data?.token || null;
+    session.guest = profile === "guest";
+    session.mode = mode;
+    session.state = persistent;
+    session.guestStats = makePlayerStats();
+    session.game = null;
+    session.triviaSummary = null;
+    session.conversationPrompt = null;
+    session.page = "dashboard";
+
+    $("#profile-gate").classList.add("hidden");
+    $("#app").classList.remove("hidden");
+    document.body.dataset.profile = profile;
+    updateModeBadge();
+    startBackgroundSync();
+    renderAll();
+  }
+
+  function leaveProfile() {
+    stopBackgroundSync();
+    stopGameTimer();
+    session.profile = null;
+    session.token = null;
+    session.guest = false;
+    session.state = null;
+    session.mode = "demo";
+    session.game = null;
+    session.placement = null;
+    session.presence = { driver: false, rider: false };
+    $("#app").classList.add("hidden");
+    $("#profile-gate").classList.remove("hidden");
+    $("#pin-form").classList.add("hidden");
+    $("#pin-input").value = "";
+    $("#pin-error").textContent = "";
+    session.selectedProfile = null;
+  }
+
+  function updateModeBadge() {
+    const badge = $("#mode-badge");
+    const config = PROFILE_CONFIG[session.profile];
+    badge.className = `mode-badge ${session.guest ? "guest" : session.profile === "rider" ? "rider" : ""}`;
+    badge.textContent = session.guest ? "Guest · no save" : `${config.name} · saved`;
+    $("#guest-banner").classList.toggle("hidden", !session.guest);
+  }
+
+  function activeStats() {
+    return session.guest ? session.guestStats : session.state.players[session.profile];
+  }
+
+  function displayStats(id) {
+    if (id === "guest" && session.guest) return session.guestStats;
+    return session.state.players[id];
+  }
+
+  function currentName() {
+    return PROFILE_CONFIG[session.profile]?.name || "Traveler";
+  }
+
+  function customizationFor(id) {
+    const stats = displayStats(id);
+    return stats?.customization || { ownedStickers: ["🙂"], equippedStickers: ["🙂"] };
+  }
+
+  function avatarMarkup(id, sizeClass = "") {
+    const customization = customizationFor(id);
+    const config = PROFILE_CONFIG[id] || PROFILE_CONFIG.guest;
+    const stickers = customization.equippedStickers?.length ? customization.equippedStickers : ["🙂"];
+    const stickerMarkup = stickers.slice(0, 3).map((sticker) => `<span class="avatar-sticker">${escapeHtml(sticker)}</span>`).join("");
+    return `<span class="avatar-bubble ${sizeClass} ${config.theme}"><span class="avatar-sticker-list">${stickerMarkup}</span></span>`;
+  }
+
+  function presencePerson(id) {
+    const config = PROFILE_CONFIG[id];
+    const online = Boolean(session.presence[id]);
+    return `<div class="presence-person"><span class="presence-avatar">${avatarMarkup(id)}</span><span class="presence-copy"><strong>${config.name}</strong><small><i class="presence-dot ${online ? "online" : ""}"></i>${online ? "In the hotspot" : "Away"}</small></span></div>`;
+  }
+
+  function renderPresenceStrip() {
+    return `<div class="crew-presence"><div><p class="card-kicker">Crew signal</p><strong>Who is riding along?</strong></div><div class="presence-list">${presencePerson("driver")}${presencePerson("rider")}</div></div>`;
+  }
+
+  function renderCustomizationCard() {
+    const id = session.guest ? "guest" : session.profile;
+    const stats = activeStats();
+    const points = stats.roadPoints;
+    const customization = customizationFor(id);
+    const owned = new Set(customization.ownedStickers);
+    const equipped = new Set(customization.equippedStickers);
+    const groups = STICKER_GROUPS.map((group) => {
+      const stickers = AVATAR_STICKERS.filter((item) => item.category === group.id).map((item) => {
+        const isOwned = owned.has(item.value);
+        const isEquipped = equipped.has(item.value);
+        const canBuy = points >= item.points;
+        const action = isOwned ? "toggle-sticker" : "buy-sticker";
+        const status = isOwned ? (isEquipped ? "On" : "Use") : `${item.points} pts`;
+        const stateClass = isEquipped ? "selected" : isOwned ? "owned" : canBuy ? "buyable" : "locked";
+        const disabled = !isOwned && !canBuy ? "disabled" : "";
+        const aria = isOwned ? (isEquipped ? "Equipped sticker" : "Use sticker") : `Buy sticker for ${item.points} points`;
+        return `<button class="sticker-option ${stateClass}" data-action="${action}" data-value="${escapeHtml(item.value)}" aria-label="${aria}" ${disabled}><span>${item.value}</span><small>${status}</small></button>`;
+      }).join("");
+      return `<div class="sticker-group"><small>${group.label}</small><div class="sticker-options">${stickers}</div></div>`;
+    }).join("");
+    return `<p class="card-kicker">Sticker collection</p><div class="customization-heading">${avatarMarkup(id, "large") }<div><h3>Build your traveler trio</h3><p>Buy stickers with Roadtrip Points, then tap owned stickers to equip up to three. ${session.guest ? "Guest choices disappear when you leave." : `${points} points available.`}</p></div></div><div class="sticker-stats"><span>${owned.size} / 25 collected</span><span>${equipped.size} / 3 equipped</span></div>${groups}`;
+  }
+
+  function buySticker(value) {
+    const choice = AVATAR_STICKERS.find((item) => item.value === value);
+    const customization = activeStats().customization;
+    if (!choice || customization.ownedStickers.includes(value) || activeStats().roadPoints < choice.points) return;
+    activeStats().roadPoints -= choice.points;
+    customization.ownedStickers.push(value);
+    if (!session.guest) void saveState();
+    showToast(`Sticker added to your collection. ${activeStats().roadPoints} points left.`);
+    renderAll();
+  }
+
+  function toggleSticker(value) {
+    const customization = activeStats().customization;
+    if (!customization.ownedStickers.includes(value)) return;
+    const index = customization.equippedStickers.indexOf(value);
+    if (index >= 0) {
+      if (customization.equippedStickers.length === 1) {
+        showToast("Keep at least one sticker equipped.");
+        return;
+      }
+      customization.equippedStickers.splice(index, 1);
+    } else if (customization.equippedStickers.length < 3) {
+      customization.equippedStickers.push(value);
+    } else {
+      showToast("Choose up to three stickers.");
+      return;
+    }
+    if (!session.guest) void saveState();
+    renderAll();
+  }
+
+  function commit(mutator, toastMessage) {
+    mutator();
+    if (!session.guest) void saveState();
+    if (toastMessage) showToast(toastMessage);
+    renderAll();
+  }
+
+  function updateRoute() {
+    session.state.shared.routeStep = Math.min(5, Math.floor(session.state.shared.knowledgeXP / 150));
+  }
+
+  function navigate(page) {
+    if (page !== "games" && (ARCADE_TYPES.includes(session.game?.type) || session.game?.type === "battleship" || session.game?.type === "battleship-online")) {
+      stopGameTimer();
+      session.game = null;
+      session.placement = null;
+    }
+    session.page = page;
+    renderAll();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function renderAll() {
+    if (!session.profile || !session.state) return;
+    renderDashboard();
+    renderKnowledge();
+    renderGames();
+    renderTrip();
+    $$(".page").forEach((page) => page.classList.toggle("active-page", page.id === `page-${session.page}`));
+    $$(".nav-item").forEach((item) => item.classList.toggle("active", item.dataset.page === session.page));
+  }
+
+  function renderDashboard() {
+    const shared = session.state.shared;
+    const active = activeStats();
+    const routeStep = Math.min(5, Math.floor(shared.knowledgeXP / 150));
+    const routeProgress = Math.min(100, (shared.knowledgeXP / 750) * 100);
+    const config = PROFILE_CONFIG[session.profile];
+    const routeStops = CONTENT.routeStops.map((stop, index) => {
+      const state = index < routeStep ? "done" : index === routeStep ? "current" : "";
+      return `<div class="route-stop ${state}"><div class="route-stop-marker">${stop.icon}</div><small>${stop.name}</small></div>`;
+    }).join("");
+
+    $("#page-dashboard").innerHTML = `
+      <div class="dashboard-hero">
+        <p class="eyebrow">${session.guest ? "TEMPORARY TRAVELER MODE" : "YOUR OFFLINE ADVENTURE HUB"}</p>
+        <h1>Welcome to the long way around, ${escapeHtml(config.name)}.</h1>
+        <p>${session.guest ? "Play anything you want. This session will leave no tracks behind." : "Your little road-trip world is ready: learn together, compete over nonsense, and collect a few stories for the campfire."}</p>
+        <div class="hero-meta">
+          <span class="hero-chip">✦ ${shared.knowledgeXP} team knowledge</span>
+          <span class="hero-chip">◈ ${active.roadPoints} roadtrip points</span>
+          <span class="hero-chip">${session.mode === "xiao" ? "● XIAO connected" : "○ browser preview"}</span>
+        </div>
+        ${renderPresenceStrip()}
+      </div>
+
+      <div class="route-card">
+        <div class="route-header">
+          <div><p class="card-kicker">Trip route</p><h3>Where the road has taken you</h3><p>Knowledge unlocks the next stop.</p></div>
+          <span class="route-count">Stop ${routeStep + 1} / ${CONTENT.routeStops.length}</span>
+        </div>
+        <div class="route-line" style="--route-progress: ${Math.max(5, routeProgress)}%">${routeStops}</div>
+      </div>
+
+      <div class="dashboard-grid">
+        <div class="card span-7">
+          <p class="card-kicker">Team knowledge</p>
+          <h3>Learn together, no scorekeeping required.</h3>
+          <p>Trivia rounds, Zion facts, and science discoveries add to one shared meter. If either of you knows the answer, the whole team moves forward.</p>
+          <div class="progress-bar"><span style="width:${Math.min(100, (shared.knowledgeXP / 750) * 100)}%"></span></div>
+          <div class="progress-label"><span>${shared.teamRounds} rounds completed</span><strong>${shared.teamCorrect} team answers</strong></div>
+          <div class="card-action"><span class="small-muted">Sources appear after every factual answer.</span><button class="button button-primary" data-action="open-knowledge">Start trivia</button></div>
+        </div>
+
+        <div class="card span-5">
+          <p class="card-kicker">Crew cards</p>
+          <div class="score-cards">
+            ${scoreCard("driver")}
+            ${scoreCard("rider")}
+          </div>
+          ${session.guest ? `<div class="score-cards" style="margin-top:10px">${scoreCard("guest")}</div>` : ""}
+        </div>
+
+        <div class="card span-6">
+          <p class="card-kicker">Continue the adventure</p>
+          <div class="feature-list">
+            <div class="feature-row"><span class="feature-icon">✦</span><div><strong>Knowledge Trail</strong><small>Cooperative, source-cited trivia</small></div><button class="button button-soft" data-action="open-knowledge">Play</button></div>
+            <div class="feature-row"><span class="feature-icon">◈</span><div><strong>Road Trip Bingo</strong><small>Competitive roadside nonsense</small></div><button class="button button-soft" data-action="open-bingo">Play</button></div>
+            <div class="feature-row"><span class="feature-icon">⚓</span><div><strong>Battleship</strong><small>Turn-based pass-and-play prototype</small></div><button class="button button-soft" data-action="open-battleship">Play</button></div>
+          </div>
+        </div>
+
+        <div class="card span-6">
+          <p class="card-kicker">Trip stamps</p>
+          <h3>${Object.keys(shared.photoChecks || {}).length + Object.keys(shared.stateChecks || {}).length} little victories</h3>
+          <p>Photo prompts and state sightings only record the checkmark. The actual photos stay on the iPhones.</p>
+          <div class="card-action"><span class="small-muted">No photo uploads. No clutter.</span><button class="button button-pink" data-action="open-trip">Open trip board</button></div>
+        </div>
+
+        <div class="card span-6">
+          ${renderCustomizationCard()}
+        </div>
+      </div>
+    `;
+  }
+
+  function scoreCard(id) {
+    const config = PROFILE_CONFIG[id];
+    const stats = displayStats(id);
+    if (!stats) return "";
+    return `<div class="score-card ${config.theme}">
+      <div class="score-card-top">${avatarMarkup(id, "mini-avatar")}<small>${config.name}</small></div>
+      <strong>${stats.roadPoints}</strong>
+      <div class="score-stat">road points</div>
+    </div>`;
+  }
+
+  function renderKnowledge() {
+    const page = $("#page-knowledge");
+    if (session.game?.type === "trivia") {
+      page.innerHTML = renderTriviaGame();
+      return;
+    }
+    if (session.triviaSummary) {
+      page.innerHTML = renderTriviaSummary();
+      return;
+    }
+    page.innerHTML = `
+      <div class="page-intro">
+        <div><p class="eyebrow">COOPERATIVE KNOWLEDGE</p><h2>Knowledge Trail</h2><p>Pick a road-trip topic, answer together, and move the shared route forward. A correct answer belongs to the team.</p></div>
+        <span class="tag">✦ Sources included</span>
+      </div>
+      <div class="card">
+        <p class="card-kicker">Choose a route</p>
+        <div class="category-row">${CONTENT.triviaCategories.map((category, index) => `<button class="category-button ${index === 0 ? "active" : ""}" data-action="start-trivia" data-category="${category.id}">${category.label}</button>`).join("")}</div>
+        <div class="dashboard-grid">
+          <div class="card span-4 game-tile" data-icon="⌁"><span class="tag pink">Zion focus</span><div><h3>Learn the canyon</h3><p>Geology, rivers, wildlife, history, and park context.</p></div></div>
+          <div class="card span-4 game-tile" data-icon="✦"><span class="tag">Big questions</span><div><h3>Science & nature</h3><p>Space, animals, ecosystems, and the weirdness of Earth.</p></div></div>
+          <div class="card span-4 game-tile" data-icon="▣"><span class="tag gold">Movie night</span><div><h3>Film & mythology</h3><p>Stories, symbols, awards, gods, monsters, and cinematic history.</p></div></div>
+        </div>
+      </div>
+    `;
+  }
+
+  function startTrivia(category) {
+    const pool = category === "all" ? CONTENT.questions : CONTENT.questions.filter((question) => question.category === category);
+    const questions = shuffle(pool).slice(0, Math.min(5, pool.length));
+    session.triviaSummary = null;
+    session.game = { type: "trivia", category, questions, index: 0, score: 0, answered: false, lastAnswer: null };
+    navigate("knowledge");
+  }
+
+  function renderTriviaGame() {
+    const game = session.game;
+    const question = game.questions[game.index];
+    const category = CONTENT.triviaCategories.find((item) => item.id === game.category)?.label || "Knowledge";
+    const choices = question.choices.map((choice, index) => {
+      let className = "choice-button";
+      if (game.answered && index === question.answer) className += " correct";
+      if (game.answered && index === game.lastAnswer && index !== question.answer) className += " wrong";
+      return `<button class="choice-button ${className.replace("choice-button ", "")}" ${game.answered ? "disabled" : ""} data-action="answer-trivia" data-answer="${index}">${escapeHtml(choice)}</button>`;
+    }).join("");
+    const result = game.answered ? `<div class="answer-result ${game.lastAnswer === question.answer ? "" : "wrong"}">${game.lastAnswer === question.answer ? "Correct — the team gets this one." : `Not quite. The answer is ${escapeHtml(question.choices[question.answer])}.`}</div>
+      <div class="source-card"><strong>Source: ${escapeHtml(question.source.title)}</strong><small>${escapeHtml(question.explanation)} <a href="${question.source.url}" target="_blank" rel="noreferrer">Open source ↗</a></small></div>
+      <div class="card-action"><span class="small-muted">${game.score} team point${game.score === 1 ? "" : "s"} this round</span><button class="button button-primary" data-action="next-trivia">${game.index + 1 === game.questions.length ? "Finish round" : "Next question"}</button></div>` : "";
+
+    return `<div class="page-intro"><div><p class="eyebrow">${escapeHtml(category)}</p><h2>Team round</h2><p>Answer privately if you are sharing two phones, then compare. At least one correct answer moves the team forward.</p></div><span class="tag">Question ${game.index + 1} / ${game.questions.length}</span></div>
+      <div class="trivia-card"><div class="question-meta"><span>Team knowledge</span><strong>${game.score} correct</strong></div><div class="progress-bar"><span style="width:${((game.index + (game.answered ? 1 : 0)) / game.questions.length) * 100}%"></span></div><h3 class="question-text">${escapeHtml(question.question)}</h3><div class="choice-grid">${choices}</div>${result}</div>`;
+  }
+
+  function answerTrivia(answer) {
+    const game = session.game;
+    if (!game || game.type !== "trivia" || game.answered) return;
+    const question = game.questions[game.index];
+    game.answered = true;
+    game.lastAnswer = Number(answer);
+    if (game.lastAnswer === question.answer) game.score += 1;
+    renderAll();
+  }
+
+  function nextTrivia() {
+    const game = session.game;
+    if (!game.answered) return;
+    if (game.index + 1 < game.questions.length) {
+      game.index += 1;
+      game.answered = false;
+      game.lastAnswer = null;
+      renderAll();
+      return;
+    }
+
+    const score = game.score;
+    const total = game.questions.length;
+    if (session.guest) {
+      session.guestStats.knowledgeRounds += 1;
+      session.guestStats.knowledgeCorrect += score;
+    } else {
+      commit(() => {
+        session.state.shared.knowledgeXP += score * 25;
+        session.state.shared.teamRounds += 1;
+        session.state.shared.teamCorrect += score;
+        session.state.players[session.profile].knowledgeRounds += 1;
+        session.state.players[session.profile].knowledgeCorrect += score;
+        updateRoute();
+      });
+    }
+    session.triviaSummary = { score, total, saved: !session.guest };
+    session.game = null;
+    renderAll();
+  }
+
+  function renderTriviaSummary() {
+    const summary = session.triviaSummary;
+    const message = summary.score === summary.total ? "Perfect road knowledge." : summary.score >= Math.ceil(summary.total / 2) ? "Solid work, travelers." : "That is what the next stop is for.";
+    return `<div class="page-intro"><div><p class="eyebrow">ROUND COMPLETE</p><h2>Knowledge logged.</h2><p>${message}</p></div><span class="tag ${summary.saved ? "" : "gold"}">${summary.saved ? "Saved to team route" : "Guest round · not saved"}</span></div>
+      <div class="trivia-card"><div class="score-cards"><div class="score-card"><small>Team score</small><strong>${summary.score}/${summary.total}</strong><div class="score-stat">questions correct</div></div><div class="score-card rider"><small>Route reward</small><strong>${summary.saved ? summary.score * 25 : 0}</strong><div class="score-stat">knowledge points</div></div></div><div class="card-action"><button class="button button-ghost" data-action="knowledge-home">Choose another topic</button><button class="button button-primary" data-action="start-trivia" data-category="all">Run it back</button></div></div>`;
+  }
+
+  function ensureBingo(playerId) {
+    const holder = playerId === "guest" ? session.guestStats : session.state.players[playerId];
+    if (!holder.bingo || holder.bingo.board?.length !== 25) {
+      holder.bingo = { board: shuffle(CONTENT.bingoPrompts), claimed: [12], wins: 0 };
+    }
+    return holder.bingo;
+  }
+
+  function bingoLines() {
+    const lines = [];
+    for (let row = 0; row < 5; row += 1) lines.push([0, 1, 2, 3, 4].map((offset) => row * 5 + offset));
+    for (let col = 0; col < 5; col += 1) lines.push([0, 1, 2, 3, 4].map((offset) => offset * 5 + col));
+    lines.push([0, 6, 12, 18, 24], [4, 8, 12, 16, 20]);
+    return lines;
+  }
+
+  function hasBingo(claimed) {
+    return bingoLines().some((line) => line.every((index) => claimed.includes(index)));
+  }
+
+  function renderGames() {
+    if (session.game?.type === "bingo") {
+      $("#page-games").innerHTML = renderBingo();
+      return;
+    }
+    if (session.game?.type === "battleship" || session.game?.type === "battleship-online") {
+      $("#page-games").innerHTML = renderBattleship();
+      return;
+    }
+    if (ARCADE_TYPES.includes(session.game?.type)) {
+      $("#page-games").innerHTML = renderArcadeGame();
+      return;
+    }
+    $("#page-games").innerHTML = `
+      <div class="page-intro"><div><p class="eyebrow">FRIENDLY COMPETITION</p><h2>Roadside Arcade</h2><p>These games are intentionally ridiculous. Compete here, then return to the knowledge trail as a team.</p></div><span class="tag pink">Personal points</span></div>
+      <div class="game-grid">
+        <div class="card span-6 game-tile" data-icon="◈"><div><span class="tag pink">Competitive</span><h3>Road Trip Bingo</h3><p>Claim roadside nonsense and try to get five in a row first.</p></div><button class="button button-pink" data-action="open-bingo">Open board</button></div>
+        <div class="card span-6 game-tile" data-icon="⚓"><div><span class="tag pink">Two-player</span><h3>Battleship</h3><p>Place your own fleet, then take turns against Rider or Driver across the hotspot.</p></div><button class="button button-pink" data-action="open-battleship">Start match</button></div>
+        ${miniGameCard("Snake", "High score", "A tiny arcade classic for the next gas stop.", "⌁", "open-snake")}
+        ${miniGameCard("2048", "High score", "Slide, merge, and pretend the number means something.", "▦", "open-2048")}
+        ${miniGameCard("Memory Match", "Fewest moves", "Match the road-trip icons before your coffee gets cold.", "❖", "open-memory")}
+        ${miniGameCard("Minesweeper", "Best clear", "Find the safe route through the field.", "✹", "open-minesweeper")}
+        ${miniGameCard("Trail Word", "Best streak", "Keep the word chain moving from the passenger seat.", "Aa", "open-trail-word")}
+        ${miniGameCard("Word Scramble", "Personal score", "Untangle the trip vocabulary before the next turn.", "?", "open-word-scramble")}
+      </div>
+      <div class="card" style="margin-top:18px"><p class="card-kicker">Peacekeeping scoreboard</p><h3>Knowledge is shared. Nonsense is where the rivalry lives.</h3><p>Driver and Rider keep separate Roadtrip Points for arcade games, while the educational route stays cooperative. Guest scores exist only during the current session.</p></div>
+    `;
+  }
+
+  function miniGameCard(title, metric, description, icon, action) {
+    return `<div class="card span-4 game-tile" data-icon="${icon}"><div><span class="tag">Arcade shelf</span><h3>${title}</h3><p>${description}</p></div><button class="button button-soft" data-action="${action}">Play</button><small class="small-muted">${metric}</small></div>`;
+  }
+
+  function stopGameTimer() {
+    if (session.gameTimer) window.clearInterval(session.gameTimer);
+    session.gameTimer = null;
+    if (session.game?.timeout) window.clearTimeout(session.game.timeout);
+  }
+
+  function closeCurrentGame() {
+    stopGameTimer();
+    session.game = null;
+    session.placement = null;
+    navigate("games");
+  }
+
+  function arcadeBestKey(type) {
+    return {
+      snake: "snake",
+      merge2048: "merge2048",
+      memory: "memory",
+      minesweeper: "minesweeper",
+      "trail-word": "trailWord",
+      "word-scramble": "wordScramble"
+    }[type];
+  }
+
+  function recordArcadeResult(type, score, message) {
+    const game = session.game;
+    if (!game || game.rewarded) return;
+    game.rewarded = true;
+    const stats = activeStats();
+    const key = arcadeBestKey(type);
+    const previousBest = stats.arcade[key] || 0;
+    if (score > previousBest) stats.arcade[key] = score;
+    stats.gamesPlayed += 1;
+    const reward = Math.max(5, Math.min(50, Math.round(score / 5)));
+    stats.roadPoints += reward;
+    if (!session.guest) void saveState();
+    if (message) showToast(`${message} +${reward} road points.`);
+  }
+
+  function arcadeIntro(kicker, title, description) {
+    return `<div class="page-intro"><div><p class="eyebrow">${kicker}</p><h2>${title}</h2><p>${description}</p></div><button class="button button-ghost" data-action="close-game">Back to arcade</button></div>`;
+  }
+
+  function renderArcadeGame() {
+    switch (session.game.type) {
+      case "snake": return renderSnake();
+      case "merge2048": return render2048();
+      case "memory": return renderMemory();
+      case "minesweeper": return renderMinesweeper();
+      case "trail-word": return renderTrailWord();
+      case "word-scramble": return renderWordScramble();
+      default: return "";
+    }
+  }
+
+  function startSnake() {
+    stopGameTimer();
+    session.game = { type: "snake", size: 10, snake: [44, 43, 42], direction: "right", nextDirection: "right", food: 25, score: 0, over: false, rewarded: false };
+    session.gameTimer = window.setInterval(tickSnake, 280);
+    navigate("games");
+  }
+
+  function tickSnake() {
+    const game = session.game;
+    if (!game || game.type !== "snake" || game.over) return;
+    const opposite = { up: "down", down: "up", left: "right", right: "left" };
+    if (game.nextDirection !== opposite[game.direction]) game.direction = game.nextDirection;
+    const head = game.snake[0];
+    const row = Math.floor(head / game.size);
+    const col = head % game.size;
+    const movement = { up: [-1, 0], down: [1, 0], left: [0, -1], right: [0, 1] }[game.direction];
+    const nextRow = row + movement[0];
+    const nextCol = col + movement[1];
+    const next = nextRow * game.size + nextCol;
+    if (nextRow < 0 || nextRow >= game.size || nextCol < 0 || nextCol >= game.size || game.snake.includes(next)) {
+      game.over = true;
+      stopGameTimer();
+      recordArcadeResult("snake", game.score, "Snake ran out of road");
+      renderAll();
+      return;
+    }
+    game.snake.unshift(next);
+    if (next === game.food) {
+      game.score += 10;
+      const open = Array.from({ length: game.size * game.size }, (_, index) => index).filter((index) => !game.snake.includes(index));
+      game.food = open[Math.floor(Math.random() * open.length)] ?? 0;
+    } else {
+      game.snake.pop();
+    }
+    renderAll();
+  }
+
+  function setSnakeDirection(direction) {
+    if (session.game?.type !== "snake" || session.game.over) return;
+    session.game.nextDirection = direction;
+  }
+
+  function renderSnake() {
+    const game = session.game;
+    const cells = Array.from({ length: game.size * game.size }, (_, index) => {
+      const head = game.snake[0] === index;
+      const body = game.snake.includes(index);
+      const food = game.food === index;
+      return `<span class="arcade-cell ${head ? "snake-head" : body ? "snake-body" : food ? "snake-food" : ""}">${food ? "✦" : ""}</span>`;
+    }).join("");
+    const status = game.over ? `<div class="answer-result wrong">Road ended. Final score: ${game.score}. Start another run whenever you want.</div>` : `<div class="battle-status">Score ${game.score} · use the arrows to steer</div>`;
+    return `${arcadeIntro("ARCADE SHELF", "Snake", "Eat road stars, avoid the edges, and see how long you can survive the passenger-seat arcade.")}<div class="card arcade-card">${status}<div class="arcade-grid snake-grid">${cells}</div><div class="d-pad"><button class="button button-soft" data-action="snake-direction" data-direction="up">▲</button><div><button class="button button-soft" data-action="snake-direction" data-direction="left">◀</button><button class="button button-soft" data-action="snake-direction" data-direction="down">▼</button><button class="button button-soft" data-action="snake-direction" data-direction="right">▶</button></div></div><div class="card-action"><span class="small-muted">Best: ${activeStats().arcade.snake}</span><button class="button button-primary" data-action="open-snake">${game.over ? "Play again" : "Restart"}</button></div></div>`;
+  }
+
+  function start2048() {
+    stopGameTimer();
+    session.game = { type: "merge2048", board: Array(16).fill(0), score: 0, over: false, rewarded: false };
+    add2048Tile();
+    add2048Tile();
+    navigate("games");
+  }
+
+  function add2048Tile() {
+    const game = session.game;
+    const open = game.board.map((value, index) => value === 0 ? index : -1).filter((index) => index >= 0);
+    if (!open.length) return;
+    game.board[open[Math.floor(Math.random() * open.length)]] = Math.random() < .9 ? 2 : 4;
+  }
+
+  function slide2048(line) {
+    const compact = line.filter(Boolean);
+    const result = [];
+    let gained = 0;
+    for (let index = 0; index < compact.length; index += 1) {
+      if (compact[index] === compact[index + 1]) {
+        result.push(compact[index] * 2);
+        gained += compact[index] * 2;
+        index += 1;
+      } else {
+        result.push(compact[index]);
+      }
+    }
+    while (result.length < 4) result.push(0);
+    return { line: result, gained };
+  }
+
+  function canMove2048() {
+    const game = session.game;
+    if (game.board.some((value) => value === 0)) return true;
+    for (let row = 0; row < 4; row += 1) {
+      for (let col = 0; col < 4; col += 1) {
+        const index = row * 4 + col;
+        if (col < 3 && game.board[index] === game.board[index + 1]) return true;
+        if (row < 3 && game.board[index] === game.board[index + 4]) return true;
+      }
+    }
+    return false;
+  }
+
+  function move2048(direction) {
+    const game = session.game;
+    if (!game || game.type !== "merge2048" || game.over) return;
+    const before = game.board.join(",");
+    let gained = 0;
+    for (let lineIndex = 0; lineIndex < 4; lineIndex += 1) {
+      const indices = [];
+      for (let offset = 0; offset < 4; offset += 1) {
+        const row = direction === "up" || direction === "down" ? offset : lineIndex;
+        const col = direction === "up" || direction === "down" ? lineIndex : offset;
+        const actualRow = direction === "down" ? 3 - row : row;
+        const actualCol = direction === "right" ? 3 - col : col;
+        indices.push(actualRow * 4 + actualCol);
+      }
+      const result = slide2048(indices.map((index) => game.board[index]));
+      result.line.forEach((value, offset) => { game.board[indices[offset]] = value; });
+      gained += result.gained;
+    }
+    if (before === game.board.join(",")) {
+      if (!canMove2048()) {
+        game.over = true;
+        recordArcadeResult("merge2048", game.score, "2048 ran out of moves");
+      }
+      renderAll();
+      return;
+    }
+    game.score += gained;
+    add2048Tile();
+    if (!canMove2048()) {
+      game.over = true;
+      recordArcadeResult("merge2048", game.score, "2048 ran out of moves");
+    }
+    renderAll();
+  }
+
+  function render2048() {
+    const game = session.game;
+    const cells = game.board.map((value) => `<span class="merge-cell tile-${value}">${value || ""}</span>`).join("");
+    const status = game.over ? `<div class="answer-result wrong">No more merges. Final score: ${game.score}.</div>` : `<div class="battle-status">Score ${game.score} · merge matching numbers</div>`;
+    return `${arcadeIntro("ARCADE SHELF", "2048", "Slide the tiles, merge the numbers, and make a little mathematical monument to the road trip.")}<div class="card arcade-card">${status}<div class="merge-grid">${cells}</div><div class="d-pad"><button class="button button-soft" data-action="merge-move" data-direction="up">▲</button><div><button class="button button-soft" data-action="merge-move" data-direction="left">◀</button><button class="button button-soft" data-action="merge-move" data-direction="down">▼</button><button class="button button-soft" data-action="merge-move" data-direction="right">▶</button></div></div><div class="card-action"><span class="small-muted">Best: ${activeStats().arcade.merge2048}</span><button class="button button-primary" data-action="open-2048">${game.over ? "Play again" : "New board"}</button></div></div>`;
+  }
+
+  function startMemory() {
+    stopGameTimer();
+    const symbols = shuffle(CONTENT.memorySymbols.flatMap((symbol) => [symbol, symbol]));
+    session.game = { type: "memory", cards: symbols.map((symbol) => ({ symbol, flipped: false, matched: false })), open: [], moves: 0, locked: false, over: false, rewarded: false };
+    navigate("games");
+  }
+
+  function flipMemory(index) {
+    const game = session.game;
+    if (!game || game.type !== "memory" || game.locked || game.over) return;
+    const card = game.cards[index];
+    if (!card || card.flipped || card.matched) return;
+    card.flipped = true;
+    game.open.push(index);
+    if (game.open.length === 2) {
+      game.moves += 1;
+      const [first, second] = game.open;
+      if (game.cards[first].symbol === game.cards[second].symbol) {
+        game.cards[first].matched = true;
+        game.cards[second].matched = true;
+        game.open = [];
+      } else {
+        game.locked = true;
+        game.timeout = window.setTimeout(() => {
+          game.cards[first].flipped = false;
+          game.cards[second].flipped = false;
+          game.open = [];
+          game.locked = false;
+          renderAll();
+        }, 700);
+      }
+    }
+    if (game.cards.every((item) => item.matched)) {
+      game.over = true;
+      const score = Math.max(10, 220 - (game.moves * 8));
+      recordArcadeResult("memory", score, `Memory complete in ${game.moves} moves`);
+    }
+    renderAll();
+  }
+
+  function renderMemory() {
+    const game = session.game;
+    const cards = game.cards.map((card, index) => `<button class="memory-card ${card.flipped || card.matched ? "revealed" : ""}" data-action="flip-memory" data-index="${index}" ${card.flipped || card.matched || game.locked || game.over ? "disabled" : ""}>${card.flipped || card.matched ? card.symbol : "?"}</button>`).join("");
+    const status = game.over ? `<div class="answer-result">You matched the whole road-trip deck in ${game.moves} moves.</div>` : `<div class="battle-status">${game.moves} moves · pair up the icons</div>`;
+    return `${arcadeIntro("ARCADE SHELF", "Memory Match", "Find the matching road-trip icons. This one is perfect for two people passing the phone back and forth.")}<div class="card arcade-card">${status}<div class="memory-grid">${cards}</div><div class="card-action"><span class="small-muted">Best score: ${activeStats().arcade.memory}</span><button class="button button-primary" data-action="open-memory">${game.over ? "Play again" : "Reset deck"}</button></div></div>`;
+  }
+
+  function neighborIndices(index, size) {
+    const row = Math.floor(index / size);
+    const col = index % size;
+    const neighbors = [];
+    for (let rowOffset = -1; rowOffset <= 1; rowOffset += 1) {
+      for (let colOffset = -1; colOffset <= 1; colOffset += 1) {
+        if (!rowOffset && !colOffset) continue;
+        const nextRow = row + rowOffset;
+        const nextCol = col + colOffset;
+        if (nextRow >= 0 && nextRow < size && nextCol >= 0 && nextCol < size) neighbors.push(nextRow * size + nextCol);
+      }
+    }
+    return neighbors;
+  }
+
+  function startMinesweeper() {
+    stopGameTimer();
+    session.game = { type: "minesweeper", size: 8, mineCount: 10, mines: null, revealed: Array(64).fill(false), flagged: Array(64).fill(false), flagMode: false, over: false, rewarded: false };
+    navigate("games");
+  }
+
+  function initializeMines(game, safeIndex) {
+    const forbidden = new Set([safeIndex, ...neighborIndices(safeIndex, game.size)]);
+    const open = Array.from({ length: game.size * game.size }, (_, index) => index).filter((index) => !forbidden.has(index));
+    game.mines = new Set(shuffle(open).slice(0, game.mineCount));
+  }
+
+  function adjacentMines(game, index) {
+    return neighborIndices(index, game.size).filter((neighbor) => game.mines.has(neighbor)).length;
+  }
+
+  function revealMine(index) {
+    const game = session.game;
+    if (!game || game.type !== "minesweeper" || game.over) return;
+    const cell = Number(index);
+    if (game.flagMode) {
+      game.flagged[cell] = !game.flagged[cell];
+      renderAll();
+      return;
+    }
+    if (game.flagged[cell] || game.revealed[cell]) return;
+    if (!game.mines) initializeMines(game, cell);
+    if (game.mines.has(cell)) {
+      game.revealed = game.revealed.map((value, position) => value || game.mines.has(position));
+      game.over = true;
+      recordArcadeResult("minesweeper", 0, "That trail had a mine");
+      renderAll();
+      return;
+    }
+    const queue = [cell];
+    while (queue.length) {
+      const current = queue.shift();
+      if (game.revealed[current] || game.flagged[current] || game.mines.has(current)) continue;
+      game.revealed[current] = true;
+      if (adjacentMines(game, current) === 0) queue.push(...neighborIndices(current, game.size));
+    }
+    const safeCount = game.revealed.filter(Boolean).length;
+    if (safeCount >= game.size * game.size - game.mineCount) {
+      game.over = true;
+      recordArcadeResult("minesweeper", 100, "Trail cleared");
+    }
+    renderAll();
+  }
+
+  function renderMinesweeper() {
+    const game = session.game;
+    const cells = Array.from({ length: game.size * game.size }, (_, index) => {
+      const revealed = game.revealed[index];
+      const mine = game.mines?.has(index);
+      const number = game.mines ? adjacentMines(game, index) : 0;
+      const content = game.flagged[index] ? "⚑" : revealed && mine ? "💥" : revealed && number ? number : "";
+      return `<button class="mine-cell ${revealed ? "revealed" : ""} ${mine && revealed ? "mine" : ""} number-${number}" data-action="reveal-mine" data-index="${index}" ${revealed || game.over ? "disabled" : ""}>${content}</button>`;
+    }).join("");
+    const status = game.over ? `<div class="answer-result ${game.mines && game.revealed.some((value, index) => value && game.mines.has(index)) ? "wrong" : ""}">${game.mines && game.revealed.some((value, index) => value && game.mines.has(index)) ? "Boom. Try another route." : "The trail is clear."}</div>` : `<div class="battle-status">${game.flagMode ? "Flag mode on" : "Reveal mode on"} · ${game.mineCount} hidden hazards</div>`;
+    return `${arcadeIntro("ARCADE SHELF", "Minesweeper", "Reveal the safe trail, mark the hazards, and do not let the desert surprise you.")}<div class="card arcade-card">${status}<div class="mine-grid">${cells}</div><div class="card-action"><button class="button button-soft" data-action="toggle-mine-mode">${game.flagMode ? "Switch to reveal" : "Flag a mine"}</button><button class="button button-primary" data-action="open-minesweeper">New field</button></div></div>`;
+  }
+
+  function startTrailWord() {
+    stopGameTimer();
+    const starter = shuffle(CONTENT.trailWords)[0];
+    session.game = { type: "trail-word", currentLetter: starter[0], used: [], streak: 0, best: activeStats().arcade.trailWord || 0, lastWord: "", error: "", rewarded: false };
+    navigate("games");
+  }
+
+  function submitTrailWord(value) {
+    const game = session.game;
+    if (!game || game.type !== "trail-word") return;
+    const word = String(value || "").trim().toLowerCase().replace(/[^a-z]/g, "");
+    if (word.length < 3) {
+      game.error = "Use a word with at least three letters.";
+    } else if (word[0] !== game.currentLetter) {
+      game.error = `Your word needs to start with ${game.currentLetter.toUpperCase()}.`;
+    } else if (game.used.includes(word)) {
+      game.error = "That word has already been used.";
+    } else {
+      game.used.push(word);
+      game.streak += 1;
+      game.best = Math.max(game.best, game.streak);
+      game.currentLetter = word[word.length - 1];
+      game.lastWord = word;
+      game.error = "";
+    }
+    renderAll();
+  }
+
+  function finishTrailWord() {
+    const game = session.game;
+    if (!game || game.type !== "trail-word") return;
+    recordArcadeResult("trail-word", game.best * 10, `Trail streak: ${game.best}`);
+    game.finished = true;
+    renderAll();
+  }
+
+  function renderTrailWord() {
+    const game = session.game;
+    const status = game.finished ? `<div class="answer-result">Round complete. Best streak: ${game.best}.</div>` : `<div class="battle-status">Start with ${game.currentLetter.toUpperCase()} · current streak ${game.streak}</div>`;
+    const error = game.error ? `<p class="form-error">${escapeHtml(game.error)}</p>` : "";
+    return `${arcadeIntro("ARCADE SHELF", "Trail Word", "Keep a word chain alive: your next word starts with the last letter of the previous word.")}<div class="card arcade-card">${status}<div class="word-history">${game.used.slice(-8).map((word) => `<span class="tag">${escapeHtml(word)}</span>`).join("") || "<span class=\"small-muted\">The chain is waiting for its first word.</span>"}</div>${game.finished ? "" : `<form class="arcade-form" data-form="trail-word"><input name="word" autocomplete="off" placeholder="A word starting with ${game.currentLetter.toUpperCase()}" autofocus><button class="button button-primary" type="submit">Add word</button></form>${error}`}<div class="card-action"><span class="small-muted">Best: ${activeStats().arcade.trailWord}</span><button class="button button-soft" data-action="${game.finished ? "open-trail-word" : "finish-trail-word"}">${game.finished ? "Play again" : "End round"}</button></div></div>`;
+  }
+
+  function scrambleWord(word) {
+    let output = word;
+    while (output === word && word.length > 1) output = shuffle(word.split("")).join("");
+    return output;
+  }
+
+  function startWordScramble() {
+    stopGameTimer();
+    const word = shuffle(CONTENT.scrambleWords)[0];
+    session.game = { type: "word-scramble", word, scrambled: scrambleWord(word), round: 1, total: 5, score: 0, error: "", finished: false, rewarded: false };
+    navigate("games");
+  }
+
+  function submitWordScramble(value) {
+    const game = session.game;
+    if (!game || game.type !== "word-scramble" || game.finished) return;
+    const answer = String(value || "").trim().toLowerCase();
+    if (answer !== game.word) {
+      game.error = "Not quite. Try the letters again.";
+      renderAll();
+      return;
+    }
+    game.score += 10;
+    game.error = "Correct!";
+    if (game.round >= game.total) {
+      game.finished = true;
+      recordArcadeResult("word-scramble", game.score, `Scramble score: ${game.score}`);
+    } else {
+      game.round += 1;
+      game.word = shuffle(CONTENT.scrambleWords.filter((item) => item !== game.word))[0];
+      game.scrambled = scrambleWord(game.word);
+    }
+    renderAll();
+  }
+
+  function renderWordScramble() {
+    const game = session.game;
+    const status = game.finished ? `<div class="answer-result">Round complete. Score: ${game.score}/${game.total * 10}.</div>` : `<div class="battle-status">Round ${game.round}/${game.total} · score ${game.score}</div>`;
+    const error = game.error ? `<p class="form-error ${game.error === "Correct!" ? "success-text" : ""}">${escapeHtml(game.error)}</p>` : "";
+    return `${arcadeIntro("ARCADE SHELF", "Word Scramble", "Untangle road-trip words before the scenery changes.")}<div class="card arcade-card">${status}<div class="scramble-word">${escapeHtml(game.scrambled)}</div>${game.finished ? "" : `<form class="arcade-form" data-form="word-scramble"><input name="answer" autocomplete="off" placeholder="What word is hiding here?"><button class="button button-primary" type="submit">Check</button></form>${error}`}<div class="card-action"><span class="small-muted">Best: ${activeStats().arcade.wordScramble}</span><button class="button button-soft" data-action="open-word-scramble">${game.finished ? "Play again" : "Restart"}</button></div></div>`;
+  }
+
+  function renderBingo() {
+    const bingo = ensureBingo(session.guest ? "guest" : session.profile);
+    const claimed = bingo.claimed || [];
+    const board = bingo.board.map((prompt, index) => `<button class="bingo-square ${index === 12 ? "center" : ""} ${claimed.includes(index) ? "claimed" : ""}" data-action="claim-bingo" data-index="${index}" ${claimed.includes(index) ? "disabled" : ""}>${index === 12 ? "FREE\nSPACE" : escapeHtml(prompt)}</button>`).join("");
+    const driver = displayStats("driver");
+    const rider = displayStats("rider");
+    return `<div class="page-intro"><div><p class="eyebrow">COMPETITIVE NONSENSE</p><h2>Road Trip Bingo</h2><p>Claim the things you see. Five in a row wins a round. The honor system is part of the engineering.</p></div><button class="button button-ghost" data-action="close-game">Back to arcade</button></div>
+      <div class="card"><div class="battle-status">${session.guest ? "Guest board · this card will disappear when you leave" : `Playing as ${currentName()} · your board saves after each claim`}</div><div class="bingo-board">${board}</div><div class="bingo-scoreboard"><div class="bingo-score"><small>Driver wins</small><strong>${driver.bingoWins}</strong></div><div class="bingo-score rider"><small>Rider wins</small><strong>${rider.bingoWins}</strong></div></div><div class="card-action"><span class="small-muted">Road points: ${activeStats().roadPoints}</span><button class="button button-soft" data-action="new-bingo">New board</button></div></div>`;
+  }
+
+  function claimBingo(index) {
+    const bingo = ensureBingo(session.guest ? "guest" : session.profile);
+    const square = Number(index);
+    if (bingo.claimed.includes(square)) return;
+    bingo.claimed.push(square);
+    activeStats().roadPoints += 5;
+    const won = hasBingo(bingo.claimed);
+    if (won && !bingo.wonThisBoard) {
+      bingo.wonThisBoard = true;
+      bingo.wins += 1;
+      activeStats().bingoWins += 1;
+      activeStats().roadPoints += 50;
+      commit(() => {}, "BINGO! A completely unnecessary victory.");
+      return;
+    }
+    if (!session.guest) void saveState();
+    renderAll();
+  }
+
+  function newBingo() {
+    const holder = session.guest ? session.guestStats : session.state.players[session.profile];
+    holder.bingo = { board: shuffle(CONTENT.bingoPrompts), claimed: [12], wins: holder.bingo?.wins || 0 };
+    if (!session.guest) void saveState();
+    renderAll();
+  }
+
+  const FLEET = [
+    { name: "Carrier", length: 5 },
+    { name: "Battleship", length: 4 },
+    { name: "Cruiser", length: 3 },
+    { name: "Submarine", length: 3 },
+    { name: "Destroyer", length: 2 }
+  ];
+
+  function createFleetBoard() {
+    const occupied = Array(100).fill(-1);
+    const ships = [];
+    FLEET.forEach((fleet, shipIndex) => {
+      let placed = false;
+      while (!placed) {
+        const horizontal = Math.random() > 0.5;
+        const row = Math.floor(Math.random() * 10);
+        const col = Math.floor(Math.random() * 10);
+        const cells = [];
+        for (let offset = 0; offset < fleet.length; offset += 1) {
+          const nextRow = row + (horizontal ? 0 : offset);
+          const nextCol = col + (horizontal ? offset : 0);
+          if (nextRow > 9 || nextCol > 9) break;
+          cells.push(nextRow * 10 + nextCol);
+        }
+        if (cells.length !== fleet.length || cells.some((cell) => occupied[cell] !== -1)) continue;
+        cells.forEach((cell) => { occupied[cell] = shipIndex; });
+        ships.push({ name: fleet.name, cells, hits: [] });
+        placed = true;
+      }
+    });
+    return { occupied, ships };
+  }
+
+  function emptyOnlineBattle(createdBy) {
+    return {
+      version: 1,
+      phase: "setup",
+      players: {
+        driver: { ready: false, board: null },
+        rider: { ready: false, board: null }
+      },
+      shots: { driver: Array(100).fill(""), rider: Array(100).fill("") },
+      turn: "driver",
+      winner: null,
+      createdBy,
+      message: "Both captains place their fleets. Driver gets the first shot."
+    };
+  }
+
+  function newBattleship() {
+    if (session.guest) {
+      newGuestBattleship();
+      return;
+    }
+    if (!session.state.shared.battleship || session.state.shared.battleship.phase === "finished") {
+      session.state.shared.battleship = emptyOnlineBattle(session.profile);
+      void saveState();
+    }
+    session.game = { type: "battleship-online" };
+    session.placement = null;
+    navigate("games");
+  }
+
+  function newOnlineBattleship() {
+    session.state.shared.battleship = emptyOnlineBattle(session.profile);
+    session.game = { type: "battleship-online" };
+    session.placement = null;
+    void saveState();
+    renderAll();
+  }
+
+  function newGuestBattleship() {
+    session.game = {
+      type: "battleship",
+      players: ["Guest", "Roadside Robot"],
+      boards: [createFleetBoard(), createFleetBoard()],
+      shots: [Array(100).fill(""), Array(100).fill("")],
+      turn: 0,
+      winner: null,
+      message: "Your fleet is randomly placed. Fire at the robot's fleet."
+    };
+    navigate("games");
+  }
+
+  function makePlacementFromBoard(board) {
+    const placement = { occupied: Array(100).fill(-1), ships: Array(FLEET.length).fill(null), selectedShipIndex: 0, horizontal: true };
+    if (!board) return placement;
+    placement.occupied = [...board.occupied];
+    board.ships.forEach((ship) => {
+      const shipIndex = FLEET.findIndex((item) => item.name === ship.name);
+      if (shipIndex >= 0) placement.ships[shipIndex] = { name: ship.name, cells: [...ship.cells], hits: [] };
+    });
+    const nextShip = FLEET.findIndex((fleet, index) => !placement.ships[index]);
+    placement.selectedShipIndex = nextShip >= 0 ? nextShip : FLEET.length - 1;
+    return placement;
+  }
+
+  function ensurePlacement() {
+    const battle = session.state.shared.battleship;
+    const mine = battle?.players?.[session.profile];
+    if (!session.placement) session.placement = makePlacementFromBoard(mine?.board);
+    return session.placement;
+  }
+
+  function placementCells(startIndex, shipIndex, horizontal) {
+    const fleet = FLEET[shipIndex];
+    const row = Math.floor(startIndex / 10);
+    const col = startIndex % 10;
+    const cells = [];
+    for (let offset = 0; offset < fleet.length; offset += 1) {
+      const nextRow = row + (horizontal ? 0 : offset);
+      const nextCol = col + (horizontal ? offset : 0);
+      if (nextRow > 9 || nextCol > 9) return null;
+      cells.push(nextRow * 10 + nextCol);
+    }
+    return cells;
+  }
+
+  function selectPlacementShip(shipIndex) {
+    const placement = ensurePlacement();
+    placement.selectedShipIndex = Number(shipIndex);
+    renderAll();
+  }
+
+  function placeShip(index) {
+    const placement = ensurePlacement();
+    const shipIndex = placement.selectedShipIndex;
+    if (shipIndex === undefined || shipIndex < 0 || shipIndex >= FLEET.length) return;
+    if (placement.ships[shipIndex]) {
+      placement.ships[shipIndex].cells.forEach((cell) => { placement.occupied[cell] = -1; });
+      placement.ships[shipIndex] = null;
+    }
+    const cells = placementCells(Number(index), shipIndex, placement.horizontal);
+    if (!cells || cells.some((cell) => placement.occupied[cell] !== -1)) {
+      showToast("That ship would run off the map or overlap another ship.");
+      return;
+    }
+    cells.forEach((cell) => { placement.occupied[cell] = shipIndex; });
+    placement.ships[shipIndex] = { name: FLEET[shipIndex].name, cells, hits: [] };
+    const next = FLEET.findIndex((fleet, indexValue) => !placement.ships[indexValue]);
+    placement.selectedShipIndex = next >= 0 ? next : shipIndex;
+    renderAll();
+  }
+
+  function clearPlacement() {
+    session.placement = makePlacementFromBoard(null);
+    renderAll();
+  }
+
+  function togglePlacementOrientation() {
+    const placement = ensurePlacement();
+    placement.horizontal = !placement.horizontal;
+    renderAll();
+  }
+
+  function placementComplete(placement) {
+    return placement.ships.every(Boolean);
+  }
+
+  function renderFleetPlacement() {
+    const battle = session.state.shared.battleship;
+    const placement = ensurePlacement();
+    const mine = battle.players[session.profile];
+    const cells = placement.occupied.map((shipIndex, index) => `<button class="ship-cell placement-cell ${shipIndex >= 0 ? "ship" : ""}" data-action="place-ship" data-index="${index}">${shipIndex >= 0 ? "" : ""}</button>`).join("");
+    const fleetList = FLEET.map((fleet, index) => `<button class="fleet-choice ${placement.selectedShipIndex === index ? "selected" : ""} ${placement.ships[index] ? "placed" : ""}" data-action="select-placement-ship" data-ship="${index}"><span>${placement.ships[index] ? "✓" : "○"}</span><strong>${fleet.name}</strong><small>${fleet.length} cells</small></button>`).join("");
+    const other = session.profile === "driver" ? "Rider" : "Driver";
+    const readyStatus = mine.ready ? `Your fleet is locked in. Waiting for ${other} to finish.` : "Place all five ships, then tap Ready up.";
+    return `${arcadeIntro("FLEET SETUP", "Battleship", "You choose your own fleet. Tap a ship in the list, choose its direction, then tap the grid where its front should go.")}<div class="card arcade-card"><div class="battle-status">${readyStatus}</div>${mine.ready ? "" : `<div class="fleet-layout"><div class="fleet-list">${fleetList}</div><div><div class="battleship-board placement-board">${cells}</div><div class="placement-actions"><button class="button button-soft" data-action="toggle-placement-orientation">${placement.horizontal ? "Horizontal" : "Vertical"}</button><button class="button button-ghost" data-action="clear-placement">Clear fleet</button></div></div></div>`}${mine.ready ? `<div class="battleship-board own-board">${renderOwnFleetCells(mine.board, battle.shots[session.profile === "driver" ? "rider" : "driver"])}</div>` : ""}<div class="card-action"><span class="small-muted">${session.presence[session.profile === "driver" ? "rider" : "driver"] ? `${other} is in the hotspot.` : `${other} is not connected yet.`}</span>${mine.ready ? "" : `<button class="button button-primary" data-action="submit-fleet" ${placementComplete(placement) ? "" : "disabled"}>Ready up</button>`}</div></div>`;
+  }
+
+  function submitOnlineFleet() {
+    const battle = session.state.shared.battleship;
+    const placement = ensurePlacement();
+    if (!placementComplete(placement)) return;
+    battle.players[session.profile] = {
+      ready: true,
+      board: {
+        occupied: [...placement.occupied],
+        ships: placement.ships.map((ship) => ({ name: ship.name, cells: [...ship.cells], hits: [] }))
+      }
+    };
+    const ready = battle.players.driver.ready && battle.players.rider.ready;
+    if (ready) {
+      battle.phase = "battle";
+      battle.turn = "driver";
+      battle.message = "Both fleets are hidden. Driver takes the first shot.";
+    } else {
+      battle.message = `${PROFILE_CONFIG[session.profile].name} is ready. Waiting for the other captain.`;
+    }
+    session.placement = null;
+    void saveState();
+    renderAll();
+  }
+
+  function renderOwnFleetCells(board, incomingShots = []) {
+    return board.occupied.map((shipIndex, index) => {
+      const shot = incomingShots[index];
+      return `<span class="ship-cell ${shipIndex >= 0 ? "ship" : ""} ${shot === "hit" ? "hit" : shot === "miss" ? "miss" : ""}">${shot === "hit" ? "×" : shot === "miss" ? "•" : ""}</span>`;
+    }).join("");
+  }
+
+  function renderOnlineBattleship() {
+    const battle = session.state.shared.battleship;
+    if (!battle) return "";
+    const mine = battle.players[session.profile];
+    if (battle.phase === "setup") return renderFleetPlacement();
+    const otherId = session.profile === "driver" ? "rider" : "driver";
+    const otherName = PROFILE_CONFIG[otherId].name;
+    const targetShots = battle.shots[session.profile];
+    const incomingShots = battle.shots[otherId];
+    const targetCells = targetShots.map((shot, index) => `<button class="ship-cell ${shot === "hit" ? "hit" : shot === "miss" ? "miss" : ""}" data-action="fire-online-shot" data-index="${index}" ${(battle.turn !== session.profile || shot || battle.winner) ? "disabled" : ""}>${shot === "hit" ? "×" : shot === "miss" ? "•" : ""}</button>`).join("");
+    const canFire = battle.turn === session.profile && !battle.winner;
+    const status = battle.winner ? `<div class="answer-result ${battle.winner === session.profile ? "" : "wrong"}">${battle.winner === session.profile ? "You won the fleet battle!" : `${otherName} won this round.`}</div>` : `<div class="battle-status">${canFire ? "Your turn — choose a target." : `Waiting for ${otherName} to take their turn.`}</div>`;
+    const incoming = mine.board ? renderOwnFleetCells(mine.board, incomingShots) : "";
+    return `${arcadeIntro("LOCAL NETWORK MATCH", "Battleship", "Driver and Rider each place a fleet on their own phone. Every shot syncs through the XIAO, and only the active captain can fire.")}<div class="card arcade-card">${status}<p class="small-muted" style="margin-top:12px">${escapeHtml(battle.message)}</p><div class="online-battle-grids"><div><p class="card-kicker">Your fleet</p><div class="battleship-board own-board">${incoming}</div></div><div><p class="card-kicker">Target ${otherName}</p><div class="battleship-board">${targetCells}</div></div></div><div class="card-action"><span class="small-muted">${session.presence[otherId] ? `${otherName} is in the hotspot.` : `${otherName} is offline.`}</span><button class="button button-soft" data-action="new-online-battleship">New match</button></div></div>`;
+  }
+
+  function renderGuestBattleship() {
+    const battle = session.game;
+    const shots = battle.shots[0];
+    const cells = shots.map((shot, index) => `<button class="ship-cell ${shot === "hit" ? "hit" : shot === "miss" ? "miss" : ""}" data-action="fire-shot" data-index="${index}" ${shot || battle.winner ? "disabled" : ""}>${shot === "hit" ? "×" : shot === "miss" ? "•" : ""}</button>`).join("");
+    const incoming = renderOwnFleetCells(battle.boards[0], battle.shots[1]);
+    const result = battle.winner ? `<div class="answer-result ${battle.winner === "Guest" ? "" : "wrong"}">${battle.winner} wins the fleet battle. Guest results disappear when you leave.</div>` : `<div class="battle-status">${escapeHtml(battle.message)}</div>`;
+    return `${arcadeIntro("GUEST ARCADE", "Battleship", "Guest mode uses a robot opponent and a randomly placed fleet. Driver and Rider get the full two-phone setup room.")}<div class="card arcade-card">${result}<div class="online-battle-grids"><div><p class="card-kicker">Your fleet</p><div class="battleship-board own-board">${incoming}</div></div><div><p class="card-kicker">Robot target</p><div class="battleship-board">${cells}</div></div></div><div class="card-action"><span class="small-muted">The robot fires automatically after your shot.</span><button class="button button-soft" data-action="new-battleship">New match</button></div></div>`;
+  }
+
+  function renderBattleship() {
+    return session.game?.type === "battleship-online" ? renderOnlineBattleship() : renderGuestBattleship();
+  }
+
+  function fireOnlineShot(index) {
+    const battle = session.state.shared.battleship;
+    if (!battle || battle.phase !== "battle" || battle.turn !== session.profile || battle.winner) return;
+    const shotIndex = Number(index);
+    const shots = battle.shots[session.profile];
+    if (shots[shotIndex]) return;
+    const targetId = session.profile === "driver" ? "rider" : "driver";
+    const target = battle.players[targetId].board;
+    const shipIndex = target.occupied[shotIndex];
+    if (shipIndex === -1) {
+      shots[shotIndex] = "miss";
+      battle.message = `${PROFILE_CONFIG[session.profile].name} missed. ${PROFILE_CONFIG[targetId].name}, your turn.`;
+    } else {
+      shots[shotIndex] = "hit";
+      const ship = target.ships[shipIndex];
+      ship.hits.push(shotIndex);
+      battle.message = `${PROFILE_CONFIG[session.profile].name} hit the ${ship.name}.`;
+      if (target.ships.every((item) => item.hits.length === item.cells.length)) {
+        battle.winner = session.profile;
+        battle.phase = "finished";
+        session.state.players[session.profile].battleshipWins += 1;
+        session.state.players[session.profile].roadPoints += 75;
+        session.state.players[session.profile].gamesPlayed += 1;
+        session.state.players[targetId].gamesPlayed += 1;
+        session.state.players[targetId].roadPoints += 15;
+        battle.message = `${PROFILE_CONFIG[session.profile].name} sank the last ship.`;
+        void saveState();
+        showToast(`${PROFILE_CONFIG[session.profile].name} wins Battleship! +75 points. ${PROFILE_CONFIG[targetId].name} gets +15 participation points.`);
+        renderAll();
+        return;
+      }
+    }
+    battle.turn = targetId;
+    void saveState();
+    renderAll();
+  }
+
+  function fireGuestShot(index) {
+    const battle = session.game;
+    if (!battle || battle.winner) return;
+    const shotIndex = Number(index);
+    if (battle.shots[0][shotIndex]) return;
+    const target = battle.boards[1];
+    const shipIndex = target.occupied[shotIndex];
+    if (shipIndex === -1) {
+      battle.shots[0][shotIndex] = "miss";
+      battle.message = "Miss. The robot is laughing in binary.";
+    } else {
+      battle.shots[0][shotIndex] = "hit";
+      const ship = target.ships[shipIndex];
+      ship.hits.push(shotIndex);
+      battle.message = `${ship.name} hit! The robot is concerned.`;
+      if (target.ships.every((item) => item.hits.length === item.cells.length)) {
+        battle.winner = "Guest";
+        session.guestStats.battleshipWins += 1;
+        session.guestStats.roadPoints += 75;
+        renderAll();
+        return;
+      }
+    }
+    const available = battle.shots[1].map((shot, cell) => shot ? -1 : cell).filter((cell) => cell >= 0);
+    const robotShot = available[Math.floor(Math.random() * available.length)];
+    const guestBoard = battle.boards[0];
+    const guestShipIndex = guestBoard.occupied[robotShot];
+    if (guestShipIndex === -1) {
+      battle.shots[1][robotShot] = "miss";
+      battle.message = `The robot fired at ${robotShot + 1} and missed. Your turn.`;
+    } else {
+      battle.shots[1][robotShot] = "hit";
+      const ship = guestBoard.ships[guestShipIndex];
+      ship.hits.push(robotShot);
+      if (guestBoard.ships.every((item) => item.hits.length === item.cells.length)) {
+        battle.winner = "Roadside Robot";
+        battle.message = "The robot sank your last ship.";
+      } else {
+        battle.message = `The robot hit your ${ship.name}. Your turn.`;
+      }
+    }
+    renderAll();
+  }
+
+  function renderTrip() {
+    const shared = session.state.shared;
+    const photoPrompts = [
+      "Take a picture of the best view from the car",
+      "Find a dramatic shadow",
+      "Photograph the weirdest roadside object",
+      "Capture a red-rock detail",
+      "Take a picture of the trip's best snack",
+      "Get a photo that looks like a movie still"
+    ];
+    const states = ["Texas", "New Mexico", "Arizona", "Utah", "Colorado", "Nevada", "California", "Other"];
+    const photoRows = photoPrompts.map((prompt, index) => checkRow("photo", index, prompt, shared.photoChecks?.[index])).join("");
+    const stateRows = states.map((state, index) => checkRow("state", index, state, shared.stateChecks?.[index])).join("");
+    $("#page-trip").innerHTML = `<div class="page-intro"><div><p class="eyebrow">SHARED TRIP BOARD</p><h2>Roadside memories</h2><p>Check things off together. Nothing here needs a photo upload, and Guest activity never becomes permanent.</p></div><span class="tag gold">Shared stamps</span></div>
+      <div class="trip-grid"><div class="card span-6"><p class="card-kicker">Photo scavenger hunt</p><h3>Evidence optional. Memories mandatory.</h3><div class="trip-checklist">${photoRows}</div></div><div class="card span-6"><p class="card-kicker">State hunt</p><h3>Where has the road taken you?</h3><div class="trip-checklist">${stateRows}</div></div><div class="card span-7"><p class="card-kicker">Conversation deck</p><h3>${session.conversationPrompt ? escapeHtml(session.conversationPrompt) : "Draw a prompt for the next quiet stretch."}</h3><p>These are intentionally low-stakes. No score, no saving required.</p><button class="button button-pink" data-action="draw-prompt">Draw another prompt</button></div><div class="card span-5"><p class="card-kicker">Campfire log</p><h3>Stories are coming next.</h3><p>The next content pass will let Driver and Rider build a shared Mad Lib or one-sentence-at-a-time road story.</p><span class="tag gray">Next content drop</span></div></div>`;
+  }
+
+  function checkRow(kind, index, label, checked) {
+    return `<label class="check-row ${checked ? "done" : ""}"><input type="checkbox" data-action="toggle-check" data-kind="${kind}" data-index="${index}" ${checked ? "checked" : ""}> <span>${escapeHtml(label)}</span></label>`;
+  }
+
+  function toggleTripCheck(kind, index, checked) {
+    const collection = kind === "photo" ? session.state.shared.photoChecks : session.state.shared.stateChecks;
+    collection[index] = checked;
+    if (!session.guest) void saveState();
+    renderAll();
+  }
+
+  function drawPrompt() {
+    const options = CONTENT.conversationPrompts.filter((prompt) => prompt !== session.conversationPrompt);
+    session.conversationPrompt = shuffle(options)[0] || CONTENT.conversationPrompts[0];
+    renderAll();
+  }
+
+  function showToast(message) {
+    const toast = $("#toast");
+    toast.textContent = message;
+    toast.classList.add("show");
+    window.clearTimeout(showToast.timer);
+    showToast.timer = window.setTimeout(() => toast.classList.remove("show"), 2600);
+  }
+
+  function handleClick(event) {
+    const target = event.target.closest("[data-action], [data-page]");
+    if (!target) return;
+    if (target.dataset.page) {
+      navigate(target.dataset.page);
+      return;
+    }
+    const action = target.dataset.action;
+    switch (action) {
+      case "open-knowledge": navigate("knowledge"); break;
+      case "open-games": navigate("games"); break;
+      case "open-trip": navigate("trip"); break;
+      case "knowledge-home": session.game = null; session.triviaSummary = null; navigate("knowledge"); break;
+      case "start-trivia": startTrivia(target.dataset.category || "all"); break;
+      case "answer-trivia": answerTrivia(target.dataset.answer); break;
+      case "next-trivia": nextTrivia(); break;
+      case "open-bingo": session.game = { type: "bingo" }; navigate("games"); break;
+      case "claim-bingo": claimBingo(target.dataset.index); break;
+      case "new-bingo": newBingo(); break;
+      case "open-battleship": newBattleship(); break;
+      case "new-battleship": newBattleship(); break;
+      case "new-online-battleship": newOnlineBattleship(); break;
+      case "fire-shot": fireGuestShot(target.dataset.index); break;
+      case "fire-online-shot": fireOnlineShot(target.dataset.index); break;
+      case "submit-fleet": submitOnlineFleet(); break;
+      case "select-placement-ship": selectPlacementShip(target.dataset.ship); break;
+      case "place-ship": placeShip(target.dataset.index); break;
+      case "clear-placement": clearPlacement(); break;
+      case "toggle-placement-orientation": togglePlacementOrientation(); break;
+      case "open-snake": startSnake(); break;
+      case "snake-direction": setSnakeDirection(target.dataset.direction); break;
+      case "open-2048": start2048(); break;
+      case "merge-move": move2048(target.dataset.direction); break;
+      case "open-memory": startMemory(); break;
+      case "flip-memory": flipMemory(target.dataset.index); break;
+      case "open-minesweeper": startMinesweeper(); break;
+      case "reveal-mine": revealMine(target.dataset.index); break;
+      case "toggle-mine-mode": if (session.game?.type === "minesweeper") { session.game.flagMode = !session.game.flagMode; renderAll(); } break;
+      case "open-trail-word": startTrailWord(); break;
+      case "finish-trail-word": finishTrailWord(); break;
+      case "open-word-scramble": startWordScramble(); break;
+      case "buy-sticker": buySticker(target.dataset.value); break;
+      case "toggle-sticker": toggleSticker(target.dataset.value); break;
+      case "close-game": closeCurrentGame(); break;
+      case "draw-prompt": drawPrompt(); break;
+      case "coming-soon": showToast(`${target.dataset.game} is queued for the next content drop.`); break;
+      case "toggle-check": break;
+      default: break;
+    }
+  }
+
+  function handleSubmit(event) {
+    const form = event.target.closest("[data-form]");
+    if (!form) return;
+    event.preventDefault();
+    const formData = new FormData(form);
+    if (form.dataset.form === "trail-word") submitTrailWord(formData.get("word"));
+    if (form.dataset.form === "word-scramble") submitWordScramble(formData.get("answer"));
+  }
+
+  function handleProfileChoice(event) {
+    const button = event.target.closest("[data-profile-choice]");
+    if (!button) return;
+    const profile = button.dataset.profileChoice;
+    session.selectedProfile = profile;
+    $("#pin-error").textContent = "";
+    if (profile === "guest") {
+      enterProfile("guest", "");
+      return;
+    }
+    $("#pin-form").classList.remove("hidden");
+    $("#pin-input").value = "";
+    $("#pin-input").focus();
+  }
+
+  $(".profile-choice-grid").addEventListener("click", handleProfileChoice);
+  $("#pin-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    enterProfile(session.selectedProfile, $("#pin-input").value);
+  });
+  $("#switch-profile").addEventListener("click", leaveProfile);
+  document.addEventListener("click", handleClick);
+  document.addEventListener("submit", handleSubmit);
+  document.addEventListener("keydown", (event) => {
+    if (session.game?.type === "snake" && ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) {
+      event.preventDefault();
+      setSnakeDirection(event.key.replace("Arrow", "").toLowerCase());
+    }
+    if (session.game?.type === "merge2048" && ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) {
+      event.preventDefault();
+      move2048(event.key.replace("Arrow", "").toLowerCase());
+    }
+  });
+  document.addEventListener("change", (event) => {
+    if (event.target.matches('[data-action="toggle-check"]')) {
+      toggleTripCheck(event.target.dataset.kind, event.target.dataset.index, event.target.checked);
+    }
+  });
+})();
+</script>
+</body>
+</html>

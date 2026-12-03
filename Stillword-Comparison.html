@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stillword · Compare reading views</title>
+<style>
+:root{color-scheme:light;--ink:#2d2536;--muted:#605368;--purple:#694292;--line:#ddd5e2;font-family:system-ui,sans-serif;color:var(--ink);background:#f4f0f6}
+*{box-sizing:border-box}body{margin:0}main{width:min(70rem,100%);margin:clamp(1rem,7vh,5rem) auto;padding:0 clamp(1rem,4vw,3rem) 2rem}
+h1{font:normal clamp(2.25rem,5.2vw,4rem)/1.02 Georgia,serif;margin:.5rem 0 .9rem;letter-spacing:-.035em}
+h2{font-size:1.13rem;margin:0 .85rem;padding:1rem 0;border-bottom:1px solid var(--line)}p{line-height:1.5}
+.intro{font-size:1.08rem;color:var(--muted);margin-bottom:1.5rem}.views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.panel{min-width:0;border:1px solid var(--line);border-radius:1rem;background:#fefcff;overflow:hidden}.display{display:block}
+.controls{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center;margin:1rem 0 .6rem}button{font:inherit;font-weight:550;color:var(--ink);background:white;border:1px solid #b4a6bc;border-radius:.55rem;min-height:2.7rem;padding:.45rem 1rem;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}button:focus-visible{outline:3px solid #744a9b;outline-offset:3px}#play{background:#52366b;color:white;border-color:#52366b;min-width:5.5rem}
+#position{color:var(--muted);font-variant-numeric:tabular-nums;margin-left:.25rem}details{margin-top:1.2rem;color:var(--muted)}summary{cursor:pointer;width:fit-content}
+@media(max-width:42rem){.views{grid-template-columns:1fr;gap:.6rem}h2{font-size:1rem;padding:.65rem 0}.intro{margin-bottom:1rem}}
+</style></head>
+<body><main><h1>Stillword</h1><p class="intro">Follow the purple letter. Both views read the same sentence at 120 words per minute. In the context view, click a nearby word to return to it.</p>
+<div class="views"><section class="panel" aria-labelledby="solo-title"><h2 id="solo-title">Single word</h2><div id="solo" class="display"></div></section><section class="panel" aria-labelledby="context-title"><h2 id="context-title">With context</h2><div id="context" class="display"></div></section></div>
+<div class="controls" role="group" aria-label="Playback"><button id="play" type="button">Play</button><button id="prev" type="button">Previous</button><button id="next" type="button">Next</button><span id="position"></span></div>
+<details><summary>Read the full sentence</summary><p id="sentence">The street has stayed the same, yet the walk feels different.</p></details>
+<noscript><p>Allow JavaScript to play or step through the display. The sentence is available above.</p></noscript>
+</main>
+<script type="module">
+/* Stillword's original reading-display.mjs from the offline studio. */
+// Keep token indices from the reader, including punctuation-only tokens. Bookmarks
+// refer to these indices regardless of how many words fit on screen.
+const segmenter = typeof Intl.Segmenter === 'function'
+  ? new Intl.Segmenter(undefined, {granularity: 'grapheme'}) : null;
+const lexical = /[\p{L}\p{N}]/u;
+
+export function focusParts(token) {
+  // The fifth letter is the furthest possible pivot. Stop counting once
+  // enough letters have been seen to choose it, even for a very long token.
+  const units = segmenter ? segmenter.segment(token) : token;
+  const letters = [];
+  let first = '', offset = 0;
+  for (const unit of units) {
+    const glyph = typeof unit === 'string' ? unit : unit.segment;
+    if (!first) first = glyph;
+    if (lexical.test(glyph)) letters.push({glyph, offset});
+    if (letters.length === 13) break;
+    offset += glyph.length;
+  }
+  const chosen = letters[Math.floor((letters.length - 1) / 3)] ?? {glyph:first, offset:0};
+  return [token.slice(0, chosen.offset), chosen.glyph, token.slice(chosen.offset + chosen.glyph.length)];
+}
+
+const titleAbbreviation = /^[\p{Ps}\p{Pi}"']*(?:mr|mrs|ms|dr|prof|rev|st|sr|jr)\.$/iu;
+const initial = /^[\p{Ps}\p{Pi}"']*\p{Lu}\.$/u;
+const properName = /^[\p{Ps}\p{Pi}"']*\p{Lu}/u;
+
+export function punctuationHold(token, next) {
+  if (next && (titleAbbreviation.test(token) || initial.test(token) && properName.test(next))) return 0;
+  if (/[.!?…。！？][\p{Pe}\p{Pf}"'’]*$/u.test(token)) return .65;
+  if (/[,;:—，；：][\p{Pe}\p{Pf}"'’]*$/u.test(token)) return .28;
+  return 0;
+}
+
+// Each word keeps its element, type size and spacing as it passes through focus.
+// The track only moves far enough to put the next focus letter on the guide.
+export function createReadingDisplay(stage, seek, pause) {
+  const windowEl = stage.querySelector('#readingWindow');
+  const track = stage.querySelector('#wordTrack');
+  const mounted = new Map();
+  let lastWords, lastLayout, lastPos = -1;
+
+  track.addEventListener('pointerdown', event => {
+    if (event.button === 0 && event.target.closest('button[data-pos]')) pause();
+  });
+  track.addEventListener('click', event => {
+    const button = event.target.closest('button[data-pos]');
+    if (button && Number(button.dataset.pos) !== lastPos) seek(Number(button.dataset.pos));
+  });
+
+  function makeToken(text, index) {
+    const [prefix, letter, suffix] = focusParts(text);
+    const button = document.createElement('button');
+    const baseline = document.createElement('span');
+    const pivot = document.createElement('span');
+    button.type = 'button';
+    button.className = 'track-word';
+    button.dataset.pos = index;
+    button.setAttribute('aria-label', text);
+    baseline.className = 'baseline';
+    pivot.className = 'pivot';
+    pivot.textContent = letter;
+    button.append(baseline, prefix, pivot, suffix);
+    return {button, baseline, pivot};
+  }
+
+  function reachFromAnchor({button, pivot}) {
+    const box = button.getBoundingClientRect();
+    const glyph = pivot.getBoundingClientRect();
+    const anchor = glyph.left + glyph.width / 2;
+    return Math.max(1, anchor - box.left, box.right - anchor);
+  }
+
+  // Long compounds can otherwise run off the right edge because their normal
+  // focus letter is near the start. Moving their anchor nearer the middle
+  // lets them use both halves of the line at a more legible size.
+  function centerLongToken({button, pivot}) {
+    const text = button.textContent;
+    const middle = Math.floor(text.length / 2);
+    let start, glyph;
+    if (segmenter) {
+      const part = segmenter.segment(text).containing(middle);
+      start = part.index;
+      glyph = part.segment;
+    } else {
+      start = middle;
+      if (start && /[\uDC00-\uDFFF]/.test(text[start])) start--;
+      glyph = String.fromCodePoint(text.codePointAt(start));
+    }
+    pivot.previousSibling.textContent = text.slice(0, start);
+    pivot.textContent = glyph;
+    pivot.nextSibling.textContent = text.slice(start + glyph.length);
+  }
+
+  function draw(words, pos, showNeighbors) {
+    if (!words.length || stage.clientWidth < 5) return;
+    stage.dataset.neighbors = String(showNeighbors);
+    const viewport = windowEl.getBoundingClientRect();
+    const fontSize = parseFloat(getComputedStyle(windowEl).fontSize);
+    const layout = [viewport.width, fontSize, showNeighbors].join('|');
+    if (words !== lastWords || layout !== lastLayout) {
+      track.replaceChildren();
+      mounted.clear();
+      lastWords = words;
+      lastLayout = layout;
+      lastPos = -1;
+    }
+    if (pos === lastPos) return;
+
+    const old = mounted.get(lastPos);
+    old?.button.removeAttribute('aria-current');
+    const gap = parseFloat(getComputedStyle(track).columnGap);
+    // Even a run of zero-width characters cannot fit more tokens than this.
+    const radius = showNeighbors ? Math.ceil(viewport.width / (2 * gap)) + 1 : 0;
+    const first = Math.max(0, pos - radius);
+    const last = Math.min(words.length - 1, pos + radius);
+    for (const [index, token] of mounted) {
+      if (index < first || index > last) {
+        token.button.remove();
+        mounted.delete(index);
+      }
+    }
+
+    const added = [];
+    let following = null;
+    for (let i = last; i >= first; i--) {
+      let token = mounted.get(i);
+      if (!token) {
+        token = makeToken(words[i], i);
+        mounted.set(i, token);
+        track.insertBefore(token.button, following);
+        added.push(token);
+      }
+      following = token.button;
+    }
+
+    // Only unusually wide tokens need fitting. Measure once on entry, using
+    // exactly the same space budget whether the token is central or peripheral.
+    const half = viewport.width / 2;
+    const reserve = showNeighbors ? Math.min(fontSize * 2, viewport.width * .13) : 0;
+    const room = Math.max(1, half - reserve - 2);
+    const reaches = added.map(reachFromAnchor);
+    const wide = added.filter((token, i) => reaches[i] > room / .82);
+    for (const token of wide) centerLongToken(token);
+    const wideReach = new Map(wide.map(token => [token, reachFromAnchor(token)]));
+    const wideRoom = Math.max(1, half - (showNeighbors ? Math.min(fontSize * 1.4, viewport.width * .08) : 0) - 2);
+    added.forEach((token, i) => {
+      const scale = wideReach.has(token) ? wideRoom / wideReach.get(token) : room / reaches[i];
+      if (scale < 1) token.button.style.fontSize = fontSize * scale + 'px';
+    });
+
+    const active = mounted.get(pos);
+    active.button.setAttribute('aria-current', 'true');
+    const bounds = track.getBoundingClientRect();
+    const glyph = active.pivot.getBoundingClientRect();
+    const anchor = glyph.left + glyph.width / 2;
+    const y = active.baseline.getBoundingClientRect().top - bounds.top;
+    // The translation from the previous frame cancels in relative coordinates.
+    // Read visibility before moving the strip to avoid a second layout pass.
+    const placements = Array.from(mounted.values(), ({button}) => {
+      const rect = button.getBoundingClientRect();
+      return {button, visible: rect.right > anchor - half + 1 && rect.left < anchor + half - 1};
+    });
+    track.style.transform = 'translate(' + (bounds.left - anchor) + 'px,' + (-y) + 'px)';
+    for (const {button, visible} of placements) {
+      button.inert = !visible;
+      button.tabIndex = visible && button !== active.button ? 0 : -1;
+    }
+    lastPos = pos;
+  }
+  return {draw, invalidate(){lastLayout = null;}};
+}
+
+
+const passage=document.getElementById('sentence').textContent;
+const words=passage.trim().split(/\s+/);
+const baseDelay=60000/120;
+const playButton=document.getElementById('play');
+const previous=document.getElementById('prev');
+const next=document.getElementById('next');
+const position=document.getElementById('position');
+let index=0;
+let playing=false;
+let timer;
+const readingTemplate=`
+<style>
+:host{display:block;min-width:0}.stage{position:relative;height:clamp(8rem,17vw,11rem);container-type:inline-size;overflow:hidden}
+.stage::before,.stage::after{content:'';position:absolute;height:1.15rem;width:2px;left:50%;transform:translateX(-50%);background:#7549a7}
+.stage::before{bottom:calc(50% + 1.65rem)}.stage::after{top:calc(50% + 1.65rem)}
+#readingWindow{position:absolute;left:0;top:50%;transform:translateY(-50%);width:100%;height:2em;overflow:clip;font:400 clamp(1.5rem,8cqw,2.65rem)/1.15 Georgia,'Times New Roman',serif;font-kerning:none;font-variant-ligatures:none}
+.stage[data-neighbors=true] #readingWindow{mask-image:linear-gradient(to right,transparent,#000 4%,#000 96%,transparent)}
+#wordTrack{display:flex;align-items:baseline;gap:.29em;width:max-content;position:absolute;top:calc(50% + .3em);left:50%;direction:ltr}
+button.track-word{display:block;flex:none;white-space:pre;margin:0;padding:0;border:0;background:transparent;border-radius:2px;font:inherit;letter-spacing:0;color:#605368;cursor:pointer}
+button.track-word[aria-current=true]{color:#2d2536;cursor:default}
+.track-word[aria-current=true] .pivot{color:#7549a7}
+button.track-word:focus-visible{outline:2px solid #7549a7;outline-offset:1px}.baseline{display:inline-block;width:0;height:0;vertical-align:baseline}
+</style>
+<div class="stage"><div id="readingWindow" role="group"><div id="wordTrack"></div></div></div>`;
+function mount(id,neighbors,label){
+  const host=document.getElementById(id);
+  const shadow=host.attachShadow({mode:'open'});
+  shadow.innerHTML=readingTemplate;
+  shadow.querySelector('#readingWindow').setAttribute('aria-label',label);
+  const display=createReadingDisplay(shadow.querySelector('.stage'),seek,pause);
+  return {display,host,neighbors};
+}
+const views=[mount('solo',false,'Single-word reading line'),mount('context',true,'Reading line with neighboring words')];
+function draw(){
+  for(const {display,neighbors} of views)display.draw(words,index,neighbors);
+  previous.disabled=index===0;
+  next.disabled=index===words.length-1;
+  position.textContent='Word '+(index+1)+' of '+words.length+' · '+words[index];
+  playButton.textContent=playing?'Pause':index===words.length-1?'Replay':'Play';
+}
+function pause(){
+  clearTimeout(timer);
+  playing=false;
+  draw();
+}
+function seek(target){
+  clearTimeout(timer);
+  playing=false;
+  index=Math.max(0,Math.min(words.length-1,target));
+  draw();
+}
+function schedule(){
+  const duration=baseDelay*(1+punctuationHold(words[index],words[index+1]));
+  timer=setTimeout(()=>{
+    if(index===words.length-1){pause();return;}
+    index++;
+    draw();
+    schedule();
+  },duration);
+}
+playButton.addEventListener('click',()=>{
+  if(playing){pause();return;}
+  if(index===words.length-1)index=0;
+  playing=true;
+  draw();
+  schedule();
+});
+previous.addEventListener('click',()=>seek(index-1));
+next.addEventListener('click',()=>seek(index+1));
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    e.preventDefault();seek(index+(e.key==='ArrowRight'?1:-1));
+  }
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)pause();});
+function updateLayout(){
+  for(const {display} of views)display.invalidate();
+  draw();
+}
+const observer=new ResizeObserver(updateLayout);
+for(const view of views)observer.observe(view.host);
+document.fonts?.ready.then(updateLayout);
+draw();
+</script></body></html>
